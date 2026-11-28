@@ -47,12 +47,13 @@ td{padding:12px;border-bottom:1px solid var(--border)}
 .empty{text-align:center;color:var(--muted);padding:30px!important;font-style:italic}
 .del,.edit{background:transparent;border:0;cursor:pointer;font-size:14px;padding:4px}
 .del{color:var(--red)} .edit{color:var(--gold)}
-/* BOTTOM NAV PREMIUM */
+/* BOTTOM NAV PREMIUM (SVG ICONS) */
 .bottom-nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:450px;background:rgba(8, 28, 21, 0.95);backdrop-filter:blur(10px);border:1px solid var(--copper);border-radius:50px;display:flex;justify-content:space-around;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,0.5);z-index:100}
 [data-theme="light"] .bottom-nav{background:rgba(255,255,255,0.95);border-color:var(--gold)}
-.nav-item{background:transparent;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:700;cursor:pointer;transition:0.3s;padding:6px 12px;border-radius:30px}
+.nav-item{background:transparent;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9px;font-weight:700;cursor:pointer;transition:0.3s;padding:6px 12px;border-radius:30px}
 .nav-item.active{color:var(--gold);background:rgba(212,175,55,0.1)}
-.nav-icon{font-size:18px}
+.nav-item svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav-item.active svg{stroke:var(--gold)}
 .chart-wrap{height:200px;width:100%;position:relative}
 canvas{width:100%;height:100%;display:block}
 .hint{font-size:11px;color:var(--muted);background:var(--panel2);padding:10px;border-radius:8px;margin-top:10px;border-left:3px solid var(--copper)}
@@ -203,29 +204,51 @@ canvas{width:100%;height:100%;display:block}
         <button class="btn ghost" onclick="exportData('json')">📥 Exportar JSON (Respaldo)</button>
         <button class="btn ghost" onclick="exportData('csv')">📊 Exportar CSV (Excel)</button>
         <button class="btn ghost" onclick="exportData('html')">📄 Exportar Reporte HTML/PDF</button>
-        <label class="btn ghost" style="cursor:pointer">📤 Importar JSON<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)"></label>
+        
+        <!-- IMPORTADORES -->
+        <label class="btn ghost" style="cursor:pointer; border-color:var(--gold); color:var(--gold)">📤 Importar Respaldo (JSON)<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)"></label>
+        
+        <label class="btn ghost" style="cursor:pointer; border-color:var(--copper); color:var(--copper)">📉 Importar Historial (CSV)<input type="file" id="importCsv" accept=".csv" style="display:none" onchange="importCSV(event)"></label>
+        
         <button class="btn danger" onclick="clearAll()">🗑️ Borrar todos los datos</button>
+      </div>
+      <div class="hint" style="margin-top:12px">
+        <b>¿Cómo importar desde MT5?</b><br>
+        En MT5, exporta tu historial a Excel. Deja solo las columnas en este orden exacto: <b>Fecha, Activo, Tipo, Lotes, PnL.</b> Guarda como CSV y súbelo aquí.
       </div>
     </div>
   </section>
 
 </div>
 
-<!-- NAVEGACIÓN INFERIOR -->
+<!-- NAVEGACIÓN INFERIOR (ÍCONOS SVG) -->
 <nav class="bottom-nav">
-  <button class="nav-item active" onclick="switchTab('dash', this)"><span class="nav-icon">🏠</span>Panel</button>
-  <button class="nav-item" onclick="switchTab('ops', this)"><span class="nav-icon">📈</span>Ops</button>
-  <button class="nav-item" onclick="switchTab('accounts', this)"><span class="nav-icon">🏦</span>Cuentas</button>
-  <button class="nav-item" onclick="switchTab('stats', this)"><span class="nav-icon">📊</span>Stats</button>
-  <button class="nav-item" onclick="switchTab('settings', this)"><span class="nav-icon">⚙️</span>Ajustes</button>
+  <button class="nav-item active" onclick="switchTab('dash', this)">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+    Panel
+  </button>
+  <button class="nav-item" onclick="switchTab('ops', this)">
+    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+    Ops
+  </button>
+  <button class="nav-item" onclick="switchTab('accounts', this)">
+    <svg viewBox="0 0 24 24"><line x1="3" y1="22" x2="21" y2="22"></line><line x1="6" y1="18" x2="6" y2="11"></line><line x1="10" y1="18" x2="10" y2="11"></line><line x1="14" y1="18" x2="14" y2="11"></line><line x1="18" y1="18" x2="18" y2="11"></line><polygon points="12 2 20 7 4 7"></polygon></svg>
+    Cuentas
+  </button>
+  <button class="nav-item" onclick="switchTab('stats', this)">
+    <svg viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"></line><line x1="18" y1="20" x2="18" y2="4"></line><line x1="6" y1="20" x2="6" y2="16"></line></svg>
+    Stats
+  </button>
+  <button class="nav-item" onclick="switchTab('settings', this)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+    Ajustes
+  </button>
 </nav>
 
 <script>
-// --- ESTADO GLOBAL ---
 let DB = { accounts: [], ops: [], walletTx: [], ver: 2 };
 let currentTheme = localStorage.getItem('tj_theme') || 'dark';
 
-// --- UTILIDADES ---
 const el = id => document.getElementById(id);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 const today = () => new Date().toISOString().split('T')[0];
@@ -237,7 +260,7 @@ function toggleTheme(){
   document.documentElement.setAttribute('data-theme', currentTheme);
   localStorage.setItem('tj_theme', currentTheme);
   el('themeToggle').textContent = currentTheme === 'dark' ? '🌙' : '☀️';
-  render(); // Redibujar canvas para actualizar colores
+  render();
 }
 
 function switchTab(tabId, btn){
@@ -248,12 +271,10 @@ function switchTab(tabId, btn){
   if(tabId === 'dash') setTimeout(drawChart, 50);
 }
 
-// --- LÓGICA DE CUENTAS Y MATEMÁTICAS ---
 function getAccBalance(accId){
   let acc = DB.accounts.find(a => a.id === accId);
   if(!acc) return 0;
   let bal = 0;
-  // Depósitos/Retiros (siempre en USD real)
   DB.ops.filter(o => o.accId === accId).forEach(o => bal += o.pnlUsd);
   DB.accounts.find(a => a.id === accId).txs?.forEach(t => {
     bal += (t.type === 'deposit' ? t.amount : -t.amount);
@@ -268,14 +289,11 @@ function calcGlobalBalance(){
   return { broker: brokerTotal, wallet: walletTotal, total: brokerTotal + walletTotal };
 }
 
-// --- RENDERIZADO DE VISTAS ---
 function render(){
-  // Header
   const gb = calcGlobalBalance();
   el('globalBalance').textContent = fmt(gb.total);
   el('globalDetail').textContent = `Broker: ${fmt(gb.broker)} | Wallet: ${fmt(gb.wallet)}`;
 
-  // Stats Diario / Mensual
   const now = new Date();
   const startMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
   const todayStr = today();
@@ -291,12 +309,10 @@ function render(){
   el('sMonth').textContent = fmt(pnlMonth);
   el('sMonth').className = pnlMonth >= 0 ? 'pos' : 'neg';
 
-  // Cargar Selectores de Cuentas
   const accOpts = DB.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
   if(el('opAccount')) el('opAccount').innerHTML = accOpts;
   if(el('txAccount')) el('txAccount').innerHTML = accOpts;
 
-  // Tabla de Cuentas
   el('accBody').innerHTML = DB.accounts.map(a => {
     const bal = getAccBalance(a.id);
     return `<tr>
@@ -307,7 +323,6 @@ function render(){
     </tr>`;
   }).join('') || '<tr><td colspan="4" class="empty">Crea tu primera cuenta</td></tr>';
 
-  // Tabla de Operaciones
   const sortedOps = [...DB.ops].sort((a,b) => b.date.localeCompare(a.date));
   el('opsBody').innerHTML = sortedOps.map(o => {
     const accName = DB.accounts.find(a => a.id === o.accId)?.name || '?';
@@ -323,11 +338,9 @@ function render(){
     </tr>`;
   }).join('') || '<tr><td colspan="5" class="empty">Sin operaciones</td></tr>';
 
-  // Wallet
   const wbal = DB.walletTx.reduce((s,t) => s + (t.type==='in'?t.amount:-t.amount), 0);
   el('walBalance').textContent = fmt(wbal);
 
-  // Stats
   const n = DB.ops.length;
   const wins = DB.ops.filter(o => o.pnlUsd > 0).length;
   const grossW = DB.ops.filter(o => o.pnlUsd > 0).reduce((s,o) => s + o.pnlUsd, 0);
@@ -339,7 +352,6 @@ function render(){
   drawChart();
 }
 
-// --- LÓGICA DE FORMULARIOS ---
 el('opType').addEventListener('change', e => {
   const isPct = e.target.value === 'pct';
   el('wrapLots').style.display = isPct ? 'none' : 'grid';
@@ -380,11 +392,10 @@ el('opForm').addEventListener('submit', e => {
     opData.lots = lots;
     opData.rawPnl = raw;
     
-    // MAGIA: Conversión de Centavos a USD
     if(type === 'cent') {
-      pnlUsd = raw / 100; // 1000 centavos = $10 USD
+      pnlUsd = raw / 100;
     } else {
-      pnlUsd = raw; // Standard
+      pnlUsd = raw;
     }
   }
   opData.pnlUsd = pnlUsd;
@@ -487,7 +498,6 @@ function drawChart(){
   const isDark = currentTheme === 'dark';
   const colLine = isDark ? '#d4af37' : '#9c5b23';
   
-  // Agrupar datos por fecha
   const daily = {};
   DB.ops.forEach(o => daily[o.date] = (daily[o.date]||0) + o.pnlUsd);
   const dates = Object.keys(daily).sort();
@@ -518,7 +528,6 @@ function drawChart(){
   ctx.stroke();
   ctx.shadowBlur = 0;
   
-  // Área
   ctx.lineTo(getX(pts.length-1), H); ctx.lineTo(getX(0), H); ctx.closePath();
   const grad = ctx.createLinearGradient(0,0,0,H);
   grad.addColorStop(0, isDark ? 'rgba(212,175,55,0.2)' : 'rgba(156,91,35,0.2)');
@@ -555,6 +564,59 @@ function exportData(format){
   }
 }
 
+// --- IMPORTAR CSV INTELIGENTE ---
+function importCSV(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const text = ev.target.result;
+      const lines = text.split('\n');
+      let imported = 0;
+      const defaultAcc = DB.accounts[0]?.id;
+      if(!defaultAcc) return alert('Crea una cuenta primero');
+
+      // Formato esperado: Fecha,Activo,Lotes,PnL (o similar, omitimos cabecera si tiene)
+      lines.forEach((line, index) => {
+        if(index === 0 && line.toLowerCase().includes('fecha')) return; // Saltar cabecera
+        if(!line.trim()) return;
+        
+        const cols = line.split(',');
+        if(cols.length >= 4){
+          const date = cols[0].trim();
+          const asset = cols[1].trim().toUpperCase();
+          const lots = parseFloat(cols[2]);
+          let rawPnl = parseFloat(cols[3]);
+
+          if(!isNaN(lots) && !isNaN(rawPnl)){
+            // Asumimos cuenta Cent por defecto para el import masivo, o Standard.
+            // Para hacerlo simple, lo metemos como USD directo si no hay info.
+            DB.ops.push({
+              id: uid(),
+              date: date || today(),
+              accId: defaultAcc,
+              asset: asset,
+              type: 'lots',
+              lots: lots,
+              rawPnl: rawPnl,
+              pnlUsd: rawPnl, // Se asume que ya viene en USD
+              tag: 'Importado',
+              note: 'Desde CSV'
+            });
+            imported++;
+          }
+        }
+      });
+      
+      save(); render(); resetOpForm();
+      alert(`¡Éxito! Se importaron ${imported} operaciones.`);
+    } catch(err) { alert('Error al leer CSV: ' + err.message); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
 function importData(e){
   const file = e.target.files[0];
   if(!file) return;
@@ -578,7 +640,6 @@ function clearAll(){
   }
 }
 
-// --- INICIALIZACIÓN ---
 function init(){
   document.documentElement.setAttribute('data-theme', currentTheme);
   el('themeToggle').textContent = currentTheme === 'dark' ? '🌙' : '☀️';
