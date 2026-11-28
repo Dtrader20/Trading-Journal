@@ -23,10 +23,14 @@ jobs:
       run: npm install
     - name: Add Android platform
       run: npx cap add android
-    - name: Install Capacitor Assets
-      run: npm install @capacitor/assets
-    - name: Generate App Icon
-      run: npx @capacitor/assets generate --android
+    - name: Replace Android Icons
+      run: |
+        ICON_PATH=$(pwd)/icon.png
+        cd android/app/src/main/res
+        find . -name "ic_launcher.png" -exec cp $ICON_PATH {} \;
+        find . -name "ic_launcher_round.png" -exec cp $ICON_PATH {} \;
+        find . -name "ic_launcher_foreground.png" -exec cp $ICON_PATH {} \;
+        cd ../../../../../..
     - name: Sync Capacitor
       run: npx cap sync
     - name: Build APK
