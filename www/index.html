@@ -107,23 +107,24 @@ canvas{width:100%;height:100%;display:block}
           <label>Activo
             <input id="opAsset" list="assetList" placeholder="Escribe o elige..." required autocomplete="off">
             <datalist id="assetList">
-              <!-- Índices -->
               <option value="US30">Dow Jones 30</option><option value="NAS100">Nasdaq 100</option><option value="SPX500">S&P 500</option><option value="GER40">DAX 40</option><option value="UK100">FTSE 100</option>
-              <!-- Cripto -->
               <option value="BTCUSD">Bitcoin</option><option value="ETHUSD">Ethereum</option><option value="SOLUSD">Solana</option><option value="XRPUSD">Ripple</option>
-              <!-- Forex -->
               <option value="EURUSD">Euro/Dólar</option><option value="GBPUSD">Libra/Dólar</option><option value="USDJPY">Dólar/Yen</option><option value="AUDUSD">Aussie/Dólar</option>
-              <!-- Materias Primas -->
               <option value="XAUUSD">Oro</option><option value="XAGUSD">Plata</option><option value="WTI">Petróleo WTI</option>
-              <!-- Acciones -->
               <option value="AAPL">Apple</option><option value="TSLA">Tesla</option><option value="NVDA">Nvidia</option><option value="AMZN">Amazon</option>
             </datalist>
           </label>
-          <label>Lotes / Capital<input type="number" step="any" inputmode="decimal" id="opLots" placeholder="0.10" required></label>
+          <div id="wrapLotsDiv">
+            <label>Lotes / Capital<input type="number" step="any" inputmode="decimal" id="opLots" placeholder="0.10" required></label>
+          </div>
         </div>
-        <div id="wrapPnlLots">
-          <label id="lblPnl">P&L Raw (Como en MT5)<input type="number" step="any" inputmode="decimal" id="opPnl" placeholder="Ej: 130.50" required></label>
+        
+        <!-- ARREGLO AQUI: Label separado del Input -->
+        <div id="wrapPnlLots" style="display:flex; flex-direction:column; gap:5px;">
+          <label id="lblPnlTxt">P&L (USD Real)</label>
+          <input type="number" step="any" inputmode="decimal" id="opPnl" placeholder="Ej: 130.50" required>
         </div>
+
         <div id="wrapPct" style="display:none;grid-template-columns:1fr 1fr;gap:10px">
           <label>Capital (USD)<input type="number" step="any" inputmode="decimal" id="opCap" placeholder="100"></label>
           <label>Retorno (%)<input type="number" step="any" inputmode="decimal" id="opPct" placeholder="35.7"></label>
@@ -256,7 +257,6 @@ let currentTheme = localStorage.getItem('tj_theme') || 'dark';
 const el = id => document.getElementById(id);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 
-// FECHA NEW YORK
 const today = () => {
   const nyDate = new Date(new Date().toLocaleString("en-US", {timeZone: "America/New_York"}));
   return nyDate.getFullYear() + '-' + String(nyDate.getMonth()+1).padStart(2,'0') + '-' + String(nyDate.getDate()).padStart(2,'0');
@@ -394,18 +394,18 @@ function updateOpForm() {
   
   if(acc.type === 'exchange') {
     el('wrapPnlLots').style.display = 'none';
-    el('opLots').parentElement.style.display = 'none';
+    el('wrapLotsDiv').style.display = 'none';
     el('wrapPct').style.display = 'grid';
     el('wrapPct').style.gridTemplateColumns = '1fr 1fr';
   } else {
-    el('wrapPnlLots').style.display = 'block';
-    el('opLots').parentElement.style.display = 'flex';
+    el('wrapPnlLots').style.display = 'flex';
+    el('wrapLotsDiv').style.display = 'block';
     el('wrapPct').style.display = 'none';
     
     if(acc.type === 'cent') {
-        el('lblPnl').innerHTML = 'P&L Raw (Lo que dice MT5)<br><small style="color:var(--gold)">La app dividirá /100 exacto</small>';
+        el('lblPnlTxt').innerHTML = 'P&L Raw (Lo que dice MT5) <small style="color:var(--gold)">(/100 auto)</small>';
     } else {
-        el('lblPnl').textContent = 'P&L (USD Real)';
+        el('lblPnlTxt').textContent = 'P&L (USD Real)';
     }
   }
 }
@@ -441,14 +441,13 @@ el('opForm').addEventListener('submit', e => {
     if(isNaN(raw)) return alert('Completa el P&L');
     opData.rawPnl = raw;
     
-    // LÓGICA EXACTA SIN REDONDEO
     if(acc.type === 'cent') {
       pnlUsd = raw / 100; 
     } else {
       pnlUsd = raw;
     }
   }
-  opData.pnlUsd = pnlUsd; // Se guarda el valor exacto en memoria
+  opData.pnlUsd = pnlUsd; 
 
   if(id) {
     const idx = DB.ops.findIndex(o => o.id === id);
@@ -535,7 +534,6 @@ el('walForm').addEventListener('submit', e => {
   save(); render(); el('walForm').reset();
 });
 
-// CURVA SUAVIZADA (BÉZIER)
 function drawChart(){
   const cvs = el('equityChart');
   if(!cvs) return;
@@ -578,14 +576,12 @@ function drawChart(){
     return;
   }
 
-  // DIBUJO SUAVIZADO
   ctx.moveTo(getX(0), getY(pts[0].val));
   for(let i=0; i<pts.length-1; i++){
       const x_mid = (getX(i) + getX(i+1)) / 2;
       const y_mid = (getY(pts[i].val) + getY(pts[i+1].val)) / 2;
       ctx.quadraticCurveTo(getX(i), getY(pts[i].val), x_mid, y_mid);
   }
-  // Último punto
   ctx.lineTo(getX(pts.length-1), getY(pts[pts.length-1].val));
   
   ctx.strokeStyle = colLine; ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -612,7 +608,6 @@ function download(filename, text, type, isJson = false) {
     a.download = filename;
     a.click();
   } catch(e) {
-    // Fallback
     if(isJson) {
         el('backupText').value = text;
         el('backupModal').classList.add('active');
@@ -633,7 +628,6 @@ function exportData(format){
   if(format === 'json') {
       const jsonStr = JSON.stringify(DB);
       download(`TradeJournal_Backup_${today()}.json`, jsonStr, 'application/json', true);
-      // Siempre mostramos el modal por seguridad si falla el download silencioso
       el('backupText').value = jsonStr;
       el('backupModal').classList.add('active');
   }
