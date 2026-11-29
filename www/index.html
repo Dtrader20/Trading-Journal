@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Trade Journal Pro - Premium</title>
+<title>Trade Journal Pro</title>
 <style>
 :root[data-theme="dark"] {
   --bg: #04120e; --panel: #081c15; --panel2: #0d291f; --border: #1b4a39;
@@ -41,22 +41,31 @@ input:focus,select:focus{border-color:var(--gold)}
 .btn.ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
 .btn.danger{background:rgba(255,77,109,0.15);color:var(--red);border:1px solid rgba(255,77,109,0.3)}
 .tablewrap{overflow-x:auto;margin-top:10px;border-radius:12px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:12px;min-width:600px}
-th{background:var(--panel2);color:var(--muted);padding:12px;text-align:left;font-size:10px;text-transform:uppercase}
-td{padding:12px;border-bottom:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed}
+th{background:var(--panel2);color:var(--muted);padding:10px 6px;text-align:left;font-size:9px;text-transform:uppercase;font-weight:700}
+td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
 .empty{text-align:center;color:var(--muted);padding:30px!important;font-style:italic}
 .del,.edit{background:transparent;border:0;cursor:pointer;font-size:14px;padding:4px}
 .del{color:var(--red)} .edit{color:var(--gold)}
-/* BOTTOM NAV PREMIUM (SVG ICONS) */
 .bottom-nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:450px;background:rgba(8, 28, 21, 0.95);backdrop-filter:blur(10px);border:1px solid var(--copper);border-radius:50px;display:flex;justify-content:space-around;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,0.5);z-index:100}
 [data-theme="light"] .bottom-nav{background:rgba(255,255,255,0.95);border-color:var(--gold)}
 .nav-item{background:transparent;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9px;font-weight:700;cursor:pointer;transition:0.3s;padding:6px 12px;border-radius:30px}
 .nav-item.active{color:var(--gold);background:rgba(212,175,55,0.1)}
 .nav-item svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .nav-item.active svg{stroke:var(--gold)}
-.chart-wrap{height:200px;width:100%;position:relative}
+.chart-wrap{height:220px;width:100%;position:relative;padding:10px 0}
 canvas{width:100%;height:100%;display:block}
 .hint{font-size:11px;color:var(--muted);background:var(--panel2);padding:10px;border-radius:8px;margin-top:10px;border-left:3px solid var(--copper)}
+.barrow{display:grid;grid-template-columns:80px 1fr auto;gap:10px;align-items:center;margin-bottom:9px}
+.barlabel{font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bartrack{height:8px;background:rgba(255,255,255,0.06);border-radius:6px;overflow:hidden}
+.barfill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--gold),var(--copper));transition:width 0.4s ease}
+.barval{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* MODAL COPIAR */
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:1000;padding:20px;align-items:center;justify-content:center}
+.modal.active{display:flex}
+.modal-content{background:var(--panel);padding:20px;border-radius:16px;width:100%;max-width:500px;border:1px solid var(--gold)}
+.modal textarea{width:100%;height:200px;margin:10px 0;font-family:monospace;font-size:10px}
 </style>
 </head>
 <body>
@@ -69,26 +78,22 @@ canvas{width:100%;height:100%;display:block}
     <button class="icon-btn" id="themeToggle" onclick="toggleTheme()">🌙</button>
   </header>
 
-  <!-- PESTAÑA 1: PANEL -->
   <section id="tab-dash" class="tabpane active">
     <div class="card" style="background:linear-gradient(135deg,rgba(212,175,55,0.1),transparent);border-color:var(--copper)">
-      <h2>Balance Total Unificado (USD Real)</h2>
+      <h2>Balance Total (USD Real)</h2>
       <div style="font-size:32px;font-weight:800;color:var(--gold)" id="globalBalance">$0.00</div>
       <div style="font-size:12px;color:var(--muted);margin-top:4px" id="globalDetail">Broker: $0 | Wallet: $0</div>
     </div>
-
     <div class="statgrid">
-      <div class="stat"><span>Hoy</span><strong id="sDay">—</strong></div>
+      <div class="stat"><span>Hoy (NY)</span><strong id="sDay">—</strong></div>
       <div class="stat"><span>Este Mes</span><strong id="sMonth">—</strong></div>
     </div>
-
     <div class="card">
-      <h2>Curva de Capital (USD)</h2>
+      <h2>Curva de Capital (Suavizada)</h2>
       <div class="chart-wrap"><canvas id="equityChart"></canvas></div>
     </div>
   </section>
 
-  <!-- PESTAÑA 2: OPERACIONES -->
   <section id="tab-ops" class="tabpane">
     <div class="card">
       <h2 id="formTitle">Nueva Operación</h2>
@@ -96,84 +101,95 @@ canvas{width:100%;height:100%;display:block}
         <input type="hidden" id="opId">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
           <label>Fecha<input type="date" id="opDate" required></label>
-          <label>Cuenta<select id="opAccount" required></select></label>
+          <label>Cuenta<select id="opAccount" required onchange="updateOpForm()"></select></label>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <label>Activo<input id="opAsset" placeholder="BTCUSD" required autocomplete="off"></label>
-          <label>Tipo<select id="opType">
-            <option value="lots">Lotes</option>
-            <option value="cent">Centavos (Cent)</option>
-            <option value="pct">Exchange (%)</option>
-          </select></label>
+          <label>Activo
+            <input id="opAsset" list="assetList" placeholder="Escribe o elige..." required autocomplete="off">
+            <datalist id="assetList">
+              <!-- Índices -->
+              <option value="US30">Dow Jones 30</option><option value="NAS100">Nasdaq 100</option><option value="SPX500">S&P 500</option><option value="GER40">DAX 40</option><option value="UK100">FTSE 100</option>
+              <!-- Cripto -->
+              <option value="BTCUSD">Bitcoin</option><option value="ETHUSD">Ethereum</option><option value="SOLUSD">Solana</option><option value="XRPUSD">Ripple</option>
+              <!-- Forex -->
+              <option value="EURUSD">Euro/Dólar</option><option value="GBPUSD">Libra/Dólar</option><option value="USDJPY">Dólar/Yen</option><option value="AUDUSD">Aussie/Dólar</option>
+              <!-- Materias Primas -->
+              <option value="XAUUSD">Oro</option><option value="XAGUSD">Plata</option><option value="WTI">Petróleo WTI</option>
+              <!-- Acciones -->
+              <option value="AAPL">Apple</option><option value="TSLA">Tesla</option><option value="NVDA">Nvidia</option><option value="AMZN">Amazon</option>
+            </datalist>
+          </label>
+          <label>Lotes / Capital<input type="number" step="any" inputmode="decimal" id="opLots" placeholder="0.10" required></label>
         </div>
-        <div id="wrapLots" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <label>Lotes<input type="number" step="any" inputmode="decimal" id="opLots" placeholder="0.10"></label>
-          <label>P&L Raw<input type="number" step="any" inputmode="decimal" id="opPnl" placeholder="0.00"></label>
+        <div id="wrapPnlLots">
+          <label id="lblPnl">P&L Raw (Como en MT5)<input type="number" step="any" inputmode="decimal" id="opPnl" placeholder="Ej: 130.50" required></label>
         </div>
         <div id="wrapPct" style="display:none;grid-template-columns:1fr 1fr;gap:10px">
           <label>Capital (USD)<input type="number" step="any" inputmode="decimal" id="opCap" placeholder="100"></label>
-          <label>Retorno (%)<input type="number" step="any" inputmode="decimal" id="opPct" placeholder="35"></label>
+          <label>Retorno (%)<input type="number" step="any" inputmode="decimal" id="opPct" placeholder="35.7"></label>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
           <label>Setup/Tag<input id="opTag" placeholder="Ej. Breakout"></label>
-          <label>R:R<input id="opRR" placeholder="Ej. 1:2"></label>
+          <label>R:R
+            <input id="opRR" list="rrList" placeholder="Elige o escribe...">
+            <datalist id="rrList">
+              <option value="1:1"></option><option value="1:1.5"></option><option value="1:2"></option><option value="1:2.5"></option><option value="1:3"></option><option value="1:4"></option><option value="2:1"></option><option value="3:1"></option>
+            </datalist>
+          </label>
         </div>
         <label>Notas<input id="opNote" placeholder="Opcional"></label>
         <button type="submit" class="btn primary" id="btnSaveOp">Guardar Operación</button>
       </form>
     </div>
-
     <div class="card">
       <h2>Historial</h2>
       <div class="tablewrap">
         <table>
-          <thead><tr><th>Fecha</th><th>Activo</th><th>Cuenta</th><th>P&L Real</th><th></th></tr></thead>
+          <thead><tr><th style="width:20%">Fecha</th><th style="width:25%">Activo</th><th style="width:25%">P&L Real</th><th style="width:30%;text-align:right">Acciones</th></tr></thead>
           <tbody id="opsBody"></tbody>
         </table>
       </div>
     </div>
   </section>
 
-  <!-- PESTAÑA 3: CUENTAS -->
   <section id="tab-accounts" class="tabpane">
     <div class="card">
       <h2>Crear Nueva Cuenta</h2>
       <form id="accForm" class="grid-forms">
-        <label>Nombre de la Cuenta<input id="accName" placeholder="Ej. Exness Real" required></label>
-        <label>Tipo de Cuenta<select id="accType">
+        <label>Nombre<input id="accName" placeholder="Ej. Headway Cent" required></label>
+        <label>Tipo<select id="accType">
           <option value="standard">Estándar (USD)</option>
           <option value="cent">Centavos (Cent)</option>
-          <option value="exchange">Exchange (% / Capital)</option>
+          <option value="exchange">Exchange (%)</option>
         </select></label>
         <button type="submit" class="btn primary">Añadir Cuenta</button>
       </form>
     </div>
     <div class="card">
-      <h2>Mis Cuentas y Movimientos</h2>
+      <h2>Mis Cuentas</h2>
       <div class="tablewrap">
         <table>
-          <thead><tr><th>Cuenta</th><th>Tipo</th><th>Balance Real (USD)</th><th></th></tr></thead>
+          <thead><tr><th style="width:40%">Cuenta</th><th style="width:30%">Balance (USD)</th><th style="width:30%;text-align:right">Borrar</th></tr></thead>
           <tbody id="accBody"></tbody>
         </table>
       </div>
-      <div style="margin-top:16px">
-        <h2>Registrar Depósito / Retiro</h2>
-        <form id="txForm" class="grid-forms">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-            <label>Cuenta<select id="txAccount"></select></label>
-            <label>Tipo<select id="txType"><option value="deposit">Depósito</option><option value="withdraw">Retiro</option></select></label>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-            <label>Monto (USD real)<input type="number" step="any" id="txAmount" required></label>
-            <label>Fecha<input type="date" id="txDate" required></label>
-          </div>
-          <button type="submit" class="btn primary">Registrar Movimiento</button>
-        </form>
-      </div>
+    </div>
+    <div class="card">
+      <h2>Depósito / Retiro (Broker)</h2>
+      <form id="txForm" class="grid-forms">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <label>Cuenta<select id="txAccount"></select></label>
+          <label>Tipo<select id="txType"><option value="deposit">Depósito</option><option value="withdraw">Retiro</option></select></label>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <label>Monto (USD real)<input type="number" step="any" id="txAmount" required></label>
+          <label>Fecha<input type="date" id="txDate" required></label>
+        </div>
+        <button type="submit" class="btn primary">Registrar</button>
+      </form>
     </div>
   </section>
 
-  <!-- PESTAÑA 4: ESTADÍSTICAS -->
   <section id="tab-stats" class="tabpane">
     <div class="card">
       <h2>Análisis de Rendimiento</h2>
@@ -182,77 +198,75 @@ canvas{width:100%;height:100%;display:block}
         <div class="stat"><span>Profit F.</span><strong id="statPF">0</strong></div>
         <div class="stat"><span>Ops</span><strong id="statOps">0</strong></div>
       </div>
-      <div class="hint">Los cálculos se basan en el P&L Real (USD unificado).</div>
+    </div>
+    <div class="card">
+      <h2>Activos más operados</h2>
+      <div id="assetBars"></div>
     </div>
   </section>
 
-  <!-- PESTAÑA 5: AJUSTES / WALLET -->
   <section id="tab-settings" class="tabpane">
     <div class="card">
-      <h2>Wallet Externa (No Broker)</h2>
+      <h2>Wallet Externa</h2>
       <div style="font-size:24px;font-weight:800;color:var(--green)" id="walBalance">$0.00</div>
       <form id="walForm" style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <input type="number" step="any" id="walAmount" placeholder="Monto USD" required>
         <select id="walType"><option value="in">Entrada</option><option value="out">Salida</option></select>
-        <button type="submit" class="btn primary" style="grid-column:span 2">Guardar en Wallet</button>
+        <input type="text" id="walNote" placeholder="Nota (Ej. Gasto, retiro a banco)" required style="grid-column:span 2">
+        <button type="submit" class="btn primary" style="grid-column:span 2">Guardar</button>
       </form>
     </div>
 
     <div class="card">
       <h2>Gestión de Datos</h2>
       <div class="grid-forms">
-        <button class="btn ghost" onclick="exportData('json')">📥 Exportar JSON (Respaldo)</button>
+        <button class="btn ghost" onclick="exportData('json')">📥 Exportar JSON</button>
         <button class="btn ghost" onclick="exportData('csv')">📊 Exportar CSV (Excel)</button>
-        <button class="btn ghost" onclick="exportData('html')">📄 Exportar Reporte HTML/PDF</button>
-        
-        <!-- IMPORTADORES -->
-        <label class="btn ghost" style="cursor:pointer; border-color:var(--gold); color:var(--gold)">📤 Importar Respaldo (JSON)<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)"></label>
-        
-        <label class="btn ghost" style="cursor:pointer; border-color:var(--copper); color:var(--copper)">📉 Importar Historial (CSV)<input type="file" id="importCsv" accept=".csv" style="display:none" onchange="importCSV(event)"></label>
-        
+        <button class="btn ghost" onclick="exportData('html')">📄 Exportar Reporte (PDF/HTML)</button>
+        <label class="btn ghost" style="cursor:pointer; border-color:var(--gold); color:var(--gold)">📤 Importar JSON<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)"></label>
         <button class="btn danger" onclick="clearAll()">🗑️ Borrar todos los datos</button>
-      </div>
-      <div class="hint" style="margin-top:12px">
-        <b>¿Cómo importar desde MT5?</b><br>
-        En MT5, exporta tu historial a Excel. Deja solo las columnas en este orden exacto: <b>Fecha, Activo, Tipo, Lotes, PnL.</b> Guarda como CSV y súbelo aquí.
       </div>
     </div>
   </section>
-
 </div>
 
-<!-- NAVEGACIÓN INFERIOR (ÍCONOS SVG) -->
+<!-- MODAL DE RESPALDO MANUAL -->
+<div id="backupModal" class="modal">
+  <div class="modal-content">
+    <h2 style="color:var(--gold); margin-bottom:10px">Respaldo (Copia este texto)</h2>
+    <p style="font-size:12px; color:var(--muted)">Android bloqueó la descarga. Copia este texto y pégalo en Notas o un correo para guardarlo.</p>
+    <textarea id="backupText" readonly></textarea>
+    <button class="btn primary" onclick="copyBackup()">Copiar al portapapeles</button>
+    <button class="btn ghost" style="margin-top:10px" onclick="document.getElementById('backupModal').classList.remove('active')">Cerrar</button>
+  </div>
+</div>
+
 <nav class="bottom-nav">
-  <button class="nav-item active" onclick="switchTab('dash', this)">
-    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-    Panel
-  </button>
-  <button class="nav-item" onclick="switchTab('ops', this)">
-    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-    Ops
-  </button>
-  <button class="nav-item" onclick="switchTab('accounts', this)">
-    <svg viewBox="0 0 24 24"><line x1="3" y1="22" x2="21" y2="22"></line><line x1="6" y1="18" x2="6" y2="11"></line><line x1="10" y1="18" x2="10" y2="11"></line><line x1="14" y1="18" x2="14" y2="11"></line><line x1="18" y1="18" x2="18" y2="11"></line><polygon points="12 2 20 7 4 7"></polygon></svg>
-    Cuentas
-  </button>
-  <button class="nav-item" onclick="switchTab('stats', this)">
-    <svg viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"></line><line x1="18" y1="20" x2="18" y2="4"></line><line x1="6" y1="20" x2="6" y2="16"></line></svg>
-    Stats
-  </button>
-  <button class="nav-item" onclick="switchTab('settings', this)">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-    Ajustes
-  </button>
+  <button class="nav-item active" onclick="switchTab('dash', this)"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>Panel</button>
+  <button class="nav-item" onclick="switchTab('ops', this)"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>Ops</button>
+  <button class="nav-item" onclick="switchTab('accounts', this)"><svg viewBox="0 0 24 24"><line x1="3" y1="22" x2="21" y2="22"></line><line x1="6" y1="18" x2="6" y2="11"></line><line x1="10" y1="18" x2="10" y2="11"></line><line x1="14" y1="18" x2="14" y2="11"></line><line x1="18" y1="18" x2="18" y2="11"></line><polygon points="12 2 20 7 4 7"></polygon></svg>Cuentas</button>
+  <button class="nav-item" onclick="switchTab('stats', this)"><svg viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"></line><line x1="18" y1="20" x2="18" y2="4"></line><line x1="6" y1="20" x2="6" y2="16"></line></svg>Stats</button>
+  <button class="nav-item" onclick="switchTab('settings', this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>Ajustes</button>
 </nav>
 
 <script>
-let DB = { accounts: [], ops: [], walletTx: [], ver: 2 };
+let DB = { accounts: [], ops: [], walletTx: [], ver: 3 };
 let currentTheme = localStorage.getItem('tj_theme') || 'dark';
 
 const el = id => document.getElementById(id);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
-const today = () => new Date().toISOString().split('T')[0];
-const fmt = n => (n<0?'-$':'$') + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+// FECHA NEW YORK
+const today = () => {
+  const nyDate = new Date(new Date().toLocaleString("en-US", {timeZone: "America/New_York"}));
+  return nyDate.getFullYear() + '-' + String(nyDate.getMonth()+1).padStart(2,'0') + '-' + String(nyDate.getDate()).padStart(2,'0');
+};
+
+const fmt = n => {
+  if(isNaN(n) || n === null) return '$0.00';
+  let str = Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4});
+  return (n<0?'-$':'$') + str;
+};
 const save = () => localStorage.setItem('tjpro_v2', JSON.stringify(DB));
 
 function toggleTheme(){
@@ -268,7 +282,7 @@ function switchTab(tabId, btn){
   document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
   el('tab-' + tabId).classList.add('active');
   btn.classList.add('active');
-  if(tabId === 'dash') setTimeout(drawChart, 50);
+  if(tabId === 'dash') setTimeout(drawChart, 100);
 }
 
 function getAccBalance(accId){
@@ -294,8 +308,8 @@ function render(){
   el('globalBalance').textContent = fmt(gb.total);
   el('globalDetail').textContent = `Broker: ${fmt(gb.broker)} | Wallet: ${fmt(gb.wallet)}`;
 
-  const now = new Date();
-  const startMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+  const now = new Date(new Date().toLocaleString("en-US", {timeZone: "America/New_York"}));
+  const startMonth = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-01';
   const todayStr = today();
   
   let pnlDay = 0, pnlMonth = 0;
@@ -316,27 +330,24 @@ function render(){
   el('accBody').innerHTML = DB.accounts.map(a => {
     const bal = getAccBalance(a.id);
     return `<tr>
-      <td><strong>${a.name}</strong></td>
-      <td>${a.type.toUpperCase()}</td>
+      <td><strong>${a.name}</strong><br><small>${a.type.toUpperCase()}</small></td>
       <td class="${bal>=0?'pos':'neg'}">${fmt(bal)}</td>
-      <td><button class="del" onclick="delAcc('${a.id}')">✕</button></td>
+      <td style="text-align:right"><button class="del" onclick="delAcc('${a.id}')">✕</button></td>
     </tr>`;
-  }).join('') || '<tr><td colspan="4" class="empty">Crea tu primera cuenta</td></tr>';
+  }).join('') || '<tr><td colspan="3" class="empty">Crea tu cuenta</td></tr>';
 
   const sortedOps = [...DB.ops].sort((a,b) => b.date.localeCompare(a.date));
   el('opsBody').innerHTML = sortedOps.map(o => {
-    const accName = DB.accounts.find(a => a.id === o.accId)?.name || '?';
     return `<tr>
-      <td>${o.date}</td>
+      <td>${o.date.split('-').reverse().slice(0,2).join('/')}</td>
       <td><strong>${o.asset}</strong><br><small>${o.tag||''}</small></td>
-      <td>${accName}</td>
       <td class="${o.pnlUsd>=0?'pos':'neg'}"><strong>${fmt(o.pnlUsd)}</strong></td>
-      <td>
+      <td style="text-align:right">
         <button class="edit" onclick="editOp('${o.id}')">✏️</button>
         <button class="del" onclick="delOp('${o.id}')">✕</button>
       </td>
     </tr>`;
-  }).join('') || '<tr><td colspan="5" class="empty">Sin operaciones</td></tr>';
+  }).join('') || '<tr><td colspan="4" class="empty">Sin operaciones</td></tr>';
 
   const wbal = DB.walletTx.reduce((s,t) => s + (t.type==='in'?t.amount:-t.amount), 0);
   el('walBalance').textContent = fmt(wbal);
@@ -349,23 +360,63 @@ function render(){
   el('statPF').textContent = grossL > 0 ? (grossW/grossL).toFixed(2) : (grossW > 0 ? '∞' : '0');
   el('statOps').textContent = n;
 
-  drawChart();
+  renderAssetBars();
+
+  if(el('tab-dash').classList.contains('active')) drawChart();
 }
 
-el('opType').addEventListener('change', e => {
-  const isPct = e.target.value === 'pct';
-  el('wrapLots').style.display = isPct ? 'none' : 'grid';
-  el('wrapPct').style.display = isPct ? 'grid' : 'none';
-});
+function renderAssetBars() {
+  const map = new Map();
+  DB.ops.forEach(o => {
+    const k = o.asset || '—';
+    if (!map.has(k)) map.set(k, { count: 0, pnl: 0 });
+    const m = map.get(k); m.count++; m.pnl += o.pnlUsd;
+  });
+  const arr = [...map.entries()].map(([asset, v]) => ({ asset, ...v }))
+    .sort((a,b) => b.count - a.count).slice(0, 5);
+  
+  const box = el('assetBars');
+  if (!arr.length){ box.innerHTML = '<div class="empty">Sin datos</div>'; return; }
+  const maxC = Math.max(...arr.map(a => a.count), 1);
+  
+  box.innerHTML = arr.map(a => `
+    <div class="barrow">
+      <div class="barlabel">${a.asset}</div>
+      <div class="bartrack"><div class="barfill" style="width:${(a.count / maxC * 100).toFixed(1)}%"></div></div>
+      <div class="barval">${a.count} ops <span class="${a.pnl >= 0 ? 'pos' : 'neg'}">${fmt(a.pnl)}</span></div>
+    </div>`).join('');
+}
+
+function updateOpForm() {
+  const accId = el('opAccount').value;
+  const acc = DB.accounts.find(a => a.id === accId);
+  if(!acc) return;
+  
+  if(acc.type === 'exchange') {
+    el('wrapPnlLots').style.display = 'none';
+    el('opLots').parentElement.style.display = 'none';
+    el('wrapPct').style.display = 'grid';
+    el('wrapPct').style.gridTemplateColumns = '1fr 1fr';
+  } else {
+    el('wrapPnlLots').style.display = 'block';
+    el('opLots').parentElement.style.display = 'flex';
+    el('wrapPct').style.display = 'none';
+    
+    if(acc.type === 'cent') {
+        el('lblPnl').innerHTML = 'P&L Raw (Lo que dice MT5)<br><small style="color:var(--gold)">La app dividirá /100 exacto</small>';
+    } else {
+        el('lblPnl').textContent = 'P&L (USD Real)';
+    }
+  }
+}
 
 el('opForm').addEventListener('submit', e => {
   e.preventDefault();
   const id = el('opId').value;
   const accId = el('opAccount').value;
-  const type = el('opType').value;
   const acc = DB.accounts.find(a => a.id === accId);
   
-  if(!acc) return alert('Primero crea una cuenta en la pestaña Cuentas');
+  if(!acc) return alert('Primero crea una cuenta');
 
   let pnlUsd = 0;
   const opData = {
@@ -373,32 +424,31 @@ el('opForm').addEventListener('submit', e => {
     date: el('opDate').value,
     accId: accId,
     asset: el('opAsset').value.toUpperCase(),
-    type: type,
+    type: acc.type,
     tag: el('opTag').value,
     rr: el('opRR').value,
     note: el('opNote').value,
   };
 
-  if(type === 'pct'){
+  if(acc.type === 'exchange'){
     const cap = parseFloat(el('opCap').value);
     const pct = parseFloat(el('opPct').value);
     if(isNaN(cap) || isNaN(pct)) return alert('Completa capital y %');
     pnlUsd = cap * (pct / 100);
     opData.cap = cap; opData.pct = pct;
   } else {
-    const lots = parseFloat(el('opLots').value);
     let raw = parseFloat(el('opPnl').value);
-    if(isNaN(lots) || isNaN(raw)) return alert('Completa lotes y P&L');
-    opData.lots = lots;
+    if(isNaN(raw)) return alert('Completa el P&L');
     opData.rawPnl = raw;
     
-    if(type === 'cent') {
-      pnlUsd = raw / 100;
+    // LÓGICA EXACTA SIN REDONDEO
+    if(acc.type === 'cent') {
+      pnlUsd = raw / 100; 
     } else {
       pnlUsd = raw;
     }
   }
-  opData.pnlUsd = pnlUsd;
+  opData.pnlUsd = pnlUsd; // Se guarda el valor exacto en memoria
 
   if(id) {
     const idx = DB.ops.findIndex(o => o.id === id);
@@ -416,6 +466,7 @@ function resetOpForm(){
   el('opId').value = '';
   el('opDate').value = today();
   el('formTitle').textContent = 'Nueva Operación';
+  updateOpForm();
 }
 
 function editOp(id) {
@@ -424,18 +475,16 @@ function editOp(id) {
   el('opId').value = o.id;
   el('opDate').value = o.date;
   el('opAccount').value = o.accId;
+  updateOpForm();
   el('opAsset').value = o.asset;
-  el('opType').value = o.type;
-  el('opType').dispatchEvent(new Event('change'));
   el('opTag').value = o.tag || '';
   el('opRR').value = o.rr || '';
   el('opNote').value = o.note || '';
   
-  if(o.type === 'pct'){
+  if(o.type === 'exchange'){
     el('opCap').value = o.cap;
     el('opPct').value = o.pct;
   } else {
-    el('opLots').value = o.lots;
     el('opPnl').value = o.rawPnl;
   }
   el('formTitle').textContent = 'Editando Operación';
@@ -482,18 +531,20 @@ el('walForm').addEventListener('submit', e => {
   e.preventDefault();
   const amt = parseFloat(el('walAmount').value);
   if(isNaN(amt)) return;
-  DB.walletTx.push({ id: uid(), type: el('walType').value, amount: amt, date: today() });
+  DB.walletTx.push({ id: uid(), type: el('walType').value, amount: amt, note: el('walNote').value, date: today() });
   save(); render(); el('walForm').reset();
 });
 
-// --- GRÁFICA CANVAS ---
+// CURVA SUAVIZADA (BÉZIER)
 function drawChart(){
   const cvs = el('equityChart');
+  if(!cvs) return;
   const ctx = cvs.getContext('2d');
   const rect = cvs.parentElement.getBoundingClientRect();
-  cvs.width = rect.width * 2; cvs.height = rect.height * 2;
+  const W = rect.width > 0 ? rect.width : 300;
+  const H = rect.height > 0 ? rect.height : 200;
+  cvs.width = W * 2; cvs.height = H * 2;
   ctx.scale(2, 2);
-  const W = rect.width, H = rect.height;
   
   const isDark = currentTheme === 'dark';
   const colLine = isDark ? '#d4af37' : '#9c5b23';
@@ -505,7 +556,7 @@ function drawChart(){
   if(dates.length === 0){
     ctx.fillStyle = isDark ? '#82a698' : '#5a7a6d';
     ctx.textAlign = 'center'; ctx.font = '12px sans-serif';
-    ctx.fillText('Sin datos para graficar', W/2, H/2);
+    ctx.fillText('Registra operaciones para ver tu curva', W/2, H/2);
     return;
   }
 
@@ -520,34 +571,72 @@ function drawChart(){
   const getX = i => pad + (i / (pts.length-1 || 1)) * (W - pad*2);
 
   ctx.beginPath();
-  ctx.moveTo(getX(0), getY(pts[0].val));
-  for(let i=1; i<pts.length; i++) ctx.lineTo(getX(i), getY(pts[i].val));
   
-  ctx.strokeStyle = colLine; ctx.lineWidth = 3; ctx.lineJoin = 'round';
-  ctx.shadowColor = colLine; ctx.shadowBlur = 10;
+  if(pts.length === 1) {
+    ctx.arc(W/2, getY(pts[0].val), 5, 0, Math.PI*2);
+    ctx.fillStyle = colLine; ctx.fill();
+    return;
+  }
+
+  // DIBUJO SUAVIZADO
+  ctx.moveTo(getX(0), getY(pts[0].val));
+  for(let i=0; i<pts.length-1; i++){
+      const x_mid = (getX(i) + getX(i+1)) / 2;
+      const y_mid = (getY(pts[i].val) + getY(pts[i+1].val)) / 2;
+      ctx.quadraticCurveTo(getX(i), getY(pts[i].val), x_mid, y_mid);
+  }
+  // Último punto
+  ctx.lineTo(getX(pts.length-1), getY(pts[pts.length-1].val));
+  
+  ctx.strokeStyle = colLine; ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.shadowColor = colLine; ctx.shadowBlur = 15;
   ctx.stroke();
   ctx.shadowBlur = 0;
   
   ctx.lineTo(getX(pts.length-1), H); ctx.lineTo(getX(0), H); ctx.closePath();
   const grad = ctx.createLinearGradient(0,0,0,H);
-  grad.addColorStop(0, isDark ? 'rgba(212,175,55,0.2)' : 'rgba(156,91,35,0.2)');
+  grad.addColorStop(0, isDark ? 'rgba(212,175,55,0.3)' : 'rgba(156,91,35,0.3)');
   grad.addColorStop(1, 'transparent');
   ctx.fillStyle = grad; ctx.fill();
 }
 
-// --- EXPORTACIÓN E IMPORTACIÓN ---
-function download(filename, text, type) {
-  const blob = new Blob([text], { type: type });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  a.click();
+window.addEventListener('resize', () => {
+  if(el('tab-dash').classList.contains('active')) drawChart();
+});
+
+function download(filename, text, type, isJson = false) {
+  try {
+    const blob = new Blob([text], { type: type });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+  } catch(e) {
+    // Fallback
+    if(isJson) {
+        el('backupText').value = text;
+        el('backupModal').classList.add('active');
+    } else {
+        alert('El navegador bloqueó la descarga.');
+    }
+  }
+}
+
+function copyBackup() {
+    const textarea = el('backupText');
+    textarea.select();
+    document.execCommand('copy');
+    alert('¡Texto copiado! Pégalo en un lugar seguro.');
 }
 
 function exportData(format){
-  if(format === 'json'){
-    download(`TradeJournal_Backup_${today()}.json`, JSON.stringify(DB), 'application/json');
-  } 
+  if(format === 'json') {
+      const jsonStr = JSON.stringify(DB);
+      download(`TradeJournal_Backup_${today()}.json`, jsonStr, 'application/json', true);
+      // Siempre mostramos el modal por seguridad si falla el download silencioso
+      el('backupText').value = jsonStr;
+      el('backupModal').classList.add('active');
+  }
   else if(format === 'csv'){
     let csv = "Fecha,Cuenta,Activo,Tipo,PnL_USD,Tag,RR,Notas\n";
     DB.ops.forEach(o => {
@@ -564,59 +653,6 @@ function exportData(format){
   }
 }
 
-// --- IMPORTAR CSV INTELIGENTE ---
-function importCSV(e){
-  const file = e.target.files[0];
-  if(!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    try {
-      const text = ev.target.result;
-      const lines = text.split('\n');
-      let imported = 0;
-      const defaultAcc = DB.accounts[0]?.id;
-      if(!defaultAcc) return alert('Crea una cuenta primero');
-
-      // Formato esperado: Fecha,Activo,Lotes,PnL (o similar, omitimos cabecera si tiene)
-      lines.forEach((line, index) => {
-        if(index === 0 && line.toLowerCase().includes('fecha')) return; // Saltar cabecera
-        if(!line.trim()) return;
-        
-        const cols = line.split(',');
-        if(cols.length >= 4){
-          const date = cols[0].trim();
-          const asset = cols[1].trim().toUpperCase();
-          const lots = parseFloat(cols[2]);
-          let rawPnl = parseFloat(cols[3]);
-
-          if(!isNaN(lots) && !isNaN(rawPnl)){
-            // Asumimos cuenta Cent por defecto para el import masivo, o Standard.
-            // Para hacerlo simple, lo metemos como USD directo si no hay info.
-            DB.ops.push({
-              id: uid(),
-              date: date || today(),
-              accId: defaultAcc,
-              asset: asset,
-              type: 'lots',
-              lots: lots,
-              rawPnl: rawPnl,
-              pnlUsd: rawPnl, // Se asume que ya viene en USD
-              tag: 'Importado',
-              note: 'Desde CSV'
-            });
-            imported++;
-          }
-        }
-      });
-      
-      save(); render(); resetOpForm();
-      alert(`¡Éxito! Se importaron ${imported} operaciones.`);
-    } catch(err) { alert('Error al leer CSV: ' + err.message); }
-  };
-  reader.readAsText(file);
-  e.target.value = '';
-}
-
 function importData(e){
   const file = e.target.files[0];
   if(!file) return;
@@ -626,16 +662,15 @@ function importData(e){
       const data = JSON.parse(ev.target.result);
       if(!data.accounts || !data.ops) throw new Error('Formato inválido');
       if(!confirm('Esto sobreescribirá tus datos actuales. ¿Continuar?')) return;
-      DB = data;
-      save(); render(); alert('Datos importados');
-    } catch(err) { alert('Error al importar: ' + err.message); }
+      DB = data; save(); render(); alert('Datos importados');
+    } catch(err) { alert('Error: ' + err.message); }
   };
   reader.readAsText(file);
 }
 
 function clearAll(){
   if(confirm('¿Borrar TODO? No se puede deshacer.') && confirm('¿Estás completamente seguro?')) {
-    DB = { accounts: [], ops: [], walletTx: [], ver: 2 };
+    DB = { accounts: [], ops: [], walletTx: [], ver: 3 };
     save(); render();
   }
 }
@@ -643,18 +678,13 @@ function clearAll(){
 function init(){
   document.documentElement.setAttribute('data-theme', currentTheme);
   el('themeToggle').textContent = currentTheme === 'dark' ? '🌙' : '☀️';
-  
   const saved = localStorage.getItem('tjpro_v2');
   if(saved) DB = JSON.parse(saved);
-  
-  if(DB.accounts.length === 0){
-    DB.accounts.push({ id: 'acc_1', name: 'Cuenta Estándar', type: 'standard', txs: [] });
-  }
-  
+  if(DB.accounts.length === 0) DB.accounts.push({ id: 'acc_1', name: 'Cuenta Estándar', type: 'standard', txs: [] });
   el('opDate').value = today();
   el('txDate').value = today();
-  
   render();
+  setTimeout(updateOpForm, 100);
 }
 init();
 </script>
