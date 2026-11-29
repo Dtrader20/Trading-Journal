@@ -23,13 +23,17 @@ jobs:
       run: npm install
     - name: Add Android platform
       run: npx cap add android
-    - name: Replace Android Icons
+    - name: Replace Icons and Splash
       run: |
+        # Forzar íconos
         ICON_PATH=$(pwd)/icon.png
         cd android/app/src/main/res
         find . -name "ic_launcher.png" -exec cp $ICON_PATH {} \;
         find . -name "ic_launcher_round.png" -exec cp $ICON_PATH {} \;
         find . -name "ic_launcher_foreground.png" -exec cp $ICON_PATH {} \;
+        
+        # Forzar Splash Screen (usando la misma imagen)
+        find . -name "splash.png" -exec cp $ICON_PATH {} \;
         cd ../../../../../..
     - name: Sync Capacitor
       run: npx cap sync
