@@ -3,8 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Trade Journal Pro</title>
+<title>Trade Journal Pro 2.0</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap');
+
 :root[data-theme="dark"] {
   --bg: #04120e; --panel: #081c15; --panel2: #0d291f; --border: #1b4a39;
   --text: #e8f5f0; --muted: #82a698; --green: #00d68f; --red: #ff4d6d;
@@ -22,24 +24,39 @@ body{background:var(--bg);color:var(--text);font-size:14px;line-height:1.45;padd
 .brand h1{font-size:18px;font-weight:800;letter-spacing:0.5px;background:linear-gradient(90deg,var(--gold),var(--copper));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .brand p{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
 .icon-btn{background:var(--panel);border:1px solid var(--border);color:var(--text);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;font-size:18px}
-.tabpane{display:none;animation:fade 0.3s ease}
-.tabpane.active{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 20px rgba(0,0,0,0.1)}
+
+/* ANIMACIONES */
+.tabpane{display:none}
+.tabpane.active{display:block;animation:fadeIn 0.4s ease forwards}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 20px rgba(0,0,0,0.1);transition:background 0.3s}
 .card h2{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+
+/* TIPOGRAFÍA MONOESPACIADA PARA NÚMEROS */
+.mono { font-family: 'Roboto Mono', 'Courier New', monospace; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
+
 .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.stat{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px;transition: background 0.3s;}
 .stat span{font-size:10px;color:var(--muted);text-transform:uppercase;font-weight:700;letter-spacing:0.5px}
 .stat strong{display:block;font-size:18px;font-weight:800;margin-top:4px}
+/* FONDOS DINÁMICOS */
+.stat.bg-pos { background: rgba(0, 214, 143, 0.08); border-color: rgba(0, 214, 143, 0.3); }
+.stat.bg-neg { background: rgba(255, 77, 109, 0.08); border-color: rgba(255, 77, 109, 0.3); }
+
 .pos{color:var(--green)!important} .neg{color:var(--red)!important}
 .grid-forms{display:flex;flex-direction:column;gap:12px}
 label{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700}
 input,select,textarea{background:var(--input-bg);border:1px solid var(--border);color:var(--text);padding:12px;border-radius:10px;font-size:14px;outline:none;width:100%;transition:0.2s}
 input:focus,select:focus{border-color:var(--gold)}
+textarea{resize:vertical;min-height:60px}
+
 .btn{border:0;padding:14px;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer;transition:0.2s;display:flex;justify-content:center;align-items:center;gap:8px}
 .btn.primary{background:linear-gradient(135deg,var(--gold),var(--copper));color:#04120e}
 .btn.ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
 .btn.danger{background:rgba(255,77,109,0.15);color:var(--red);border:1px solid rgba(255,77,109,0.3)}
+
+/* TABLAS Y FILTROS */
 .tablewrap{overflow-x:auto;margin-top:10px;border-radius:12px;border:1px solid var(--border)}
 table{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed}
 th{background:var(--panel2);color:var(--muted);padding:10px 6px;text-align:left;font-size:9px;text-transform:uppercase;font-weight:700}
@@ -47,20 +64,28 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
 .empty{text-align:center;color:var(--muted);padding:30px!important;font-style:italic}
 .del,.edit{background:transparent;border:0;cursor:pointer;font-size:14px;padding:4px}
 .del{color:var(--red)} .edit{color:var(--gold)}
+.filters{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.filters select, .filters input { padding: 8px; font-size: 12px; border-radius: 8px; flex: 1; min-width: 120px; }
+
+/* BOTTOM NAV PREMIUM */
 .bottom-nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:450px;background:rgba(8, 28, 21, 0.95);backdrop-filter:blur(10px);border:1px solid var(--copper);border-radius:50px;display:flex;justify-content:space-around;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,0.5);z-index:100}
 [data-theme="light"] .bottom-nav{background:rgba(255,255,255,0.95);border-color:var(--gold)}
 .nav-item{background:transparent;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9px;font-weight:700;cursor:pointer;transition:0.3s;padding:6px 12px;border-radius:30px}
 .nav-item.active{color:var(--gold);background:rgba(212,175,55,0.1)}
 .nav-item svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .nav-item.active svg{stroke:var(--gold)}
+
+/* CHART (SVG Y TOOLTIP) */
 .chart-wrap{height:220px;width:100%;position:relative;padding:10px 0}
-/* ESTILOS SVG DE LA CURVA */
 #equitySvg{width:100%;height:100%;display:block;overflow:visible}
 .chart-line{fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0px 2px 4px rgba(212,175,55,0.4))}
 .chart-area{fill:url(#goldGradient);opacity:0.3}
-.chart-dot{fill:var(--gold);stroke:var(--bg);stroke-width:1.5}
-.chart-label{fill:var(--gold);font-size:10px;font-weight:bold;text-anchor:middle;font-family:sans-serif}
+.chart-dot{fill:var(--gold);stroke:var(--bg);stroke-width:1.5;cursor:pointer;transition:r 0.2s;}
+.chart-dot:hover{ r: 6; }
+.chart-label{fill:var(--gold);font-size:10px;font-weight:bold;text-anchor:middle;font-family:'Roboto Mono', monospace;}
 .chart-grid-line{stroke:var(--border);stroke-width:1;stroke-dasharray:2 2}
+#tooltip{position:absolute;background:var(--panel);border:1px solid var(--gold);padding:8px;border-radius:8px;font-size:11px;pointer-events:none;opacity:0;transition:opacity 0.2s;z-index:10;box-shadow:0 4px 10px rgba(0,0,0,0.3);color:var(--text);transform:translate(-50%, -100%);margin-top:-10px;white-space:nowrap;font-weight:bold;}
+
 /* BARRAS Y PORCENTAJES */
 .barrow{display:grid;grid-template-columns:80px 1fr auto;gap:10px;align-items:center;margin-bottom:9px}
 .barlabel{font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -71,6 +96,15 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
 .perf-row:last-child{border-bottom:none}
 .perf-name{font-size:13px;font-weight:700}
 .perf-val{font-size:14px;font-weight:800}
+
+/* HEATMAP CALENDAR */
+.heatmap-grid{display:grid;grid-template-columns:repeat(7, 1fr);gap:4px;margin-top:10px}
+.hm-day{aspect-ratio:1;border-radius:4px;background:var(--panel2);display:flex;justify-content:center;align-items:center;font-size:10px;font-weight:bold;color:var(--muted);border:1px solid transparent}
+.hm-day.pos{background:rgba(0,214,143,0.3);color:var(--green);border-color:var(--green)}
+.hm-day.neg{background:rgba(255,77,109,0.3);color:var(--red);border-color:var(--red)}
+.hm-day.today{border:1px solid var(--gold);}
+.hm-header{font-size:10px;text-align:center;color:var(--muted);font-weight:bold;margin-bottom:5px}
+
 /* MODAL COPIAR */
 .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:1000;padding:20px;align-items:center;justify-content:center}
 .modal.active{display:flex}
@@ -83,20 +117,21 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
   <header class="topbar">
     <div class="brand">
       <h1>Trade Journal PRO</h1>
-      <p>Institutional Edition</p>
+      <p>Institutional Edition 2.0</p>
     </div>
     <button class="icon-btn" id="themeToggle" onclick="toggleTheme()">🌙</button>
   </header>
 
+  <!-- PESTAÑA PANEL -->
   <section id="tab-dash" class="tabpane active">
     <div class="card" style="background:linear-gradient(135deg,rgba(212,175,55,0.1),transparent);border-color:var(--copper)">
       <h2>Balance Total (USD Real)</h2>
-      <div style="font-size:32px;font-weight:800;color:var(--gold)" id="globalBalance">$0.00</div>
-      <div style="font-size:12px;color:var(--muted);margin-top:4px" id="globalDetail">Broker: $0 | Wallet: $0</div>
+      <div style="font-size:32px;font-weight:800;color:var(--gold)" class="mono" id="globalBalance">$0.00</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px" class="mono" id="globalDetail">Broker: $0 | Wallet: $0</div>
     </div>
     <div class="statgrid">
-      <div class="stat"><span>Hoy (NY)</span><strong id="sDay">—</strong></div>
-      <div class="stat"><span>Este Mes</span><strong id="sMonth">—</strong></div>
+      <div class="stat" id="cardDay"><span>Hoy (NY)</span><strong class="mono" id="sDay">—</strong></div>
+      <div class="stat" id="cardMonth"><span>Este Mes</span><strong class="mono" id="sMonth">—</strong></div>
     </div>
     <div class="card">
       <h2>Curva de Capital</h2>
@@ -113,10 +148,12 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
             <path id="chartLinePath" class="chart-line" d=""></path>
             <g id="chartDots"></g>
         </svg>
+        <div id="tooltip"></div>
       </div>
     </div>
   </section>
 
+  <!-- PESTAÑA OPERACIONES -->
   <section id="tab-ops" class="tabpane">
     <div class="card">
       <h2 id="formTitle">Nueva Operación</h2>
@@ -126,19 +163,26 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
           <label>Fecha<input type="date" id="opDate" required></label>
           <label>Cuenta<select id="opAccount" required onchange="updateOpForm()"></select></label>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
           <label>Activo
-            <input id="opAsset" list="assetList" placeholder="Escribe o elige..." required autocomplete="off">
+            <input id="opAsset" list="assetList" placeholder="..." required autocomplete="off">
             <datalist id="assetList">
               <option value="US30">Dow Jones 30</option><option value="NAS100">Nasdaq 100</option><option value="SPX500">S&P 500</option><option value="GER40">DAX 40</option><option value="UK100">FTSE 100</option>
-              <option value="BTCUSD">Bitcoin</option><option value="ETHUSD">Ethereum</option><option value="SOLUSD">Solana</option><option value="XRPUSD">Ripple</option>
-              <option value="EURUSD">Euro/Dólar</option><option value="GBPUSD">Libra/Dólar</option><option value="USDJPY">Dólar/Yen</option><option value="AUDUSD">Aussie/Dólar</option>
+              <option value="BTCUSD">Bitcoin</option><option value="ETHUSD">Ethereum</option><option value="SOLUSD">Solana</option>
+              <option value="EURUSD">Euro/Dólar</option><option value="GBPUSD">Libra/Dólar</option><option value="USDJPY">Dólar/Yen</option>
               <option value="XAUUSD">Oro</option><option value="XAGUSD">Plata</option><option value="WTI">Petróleo WTI</option>
-              <option value="AAPL">Apple</option><option value="TSLA">Tesla</option><option value="NVDA">Nvidia</option><option value="AMZN">Amazon</option>
+              <option value="AAPL">Apple</option><option value="TSLA">Tesla</option><option value="NVDA">Nvidia</option>
             </datalist>
           </label>
+          <label>Dirección
+            <select id="opDir">
+              <option value="Buy">Compra (Buy)</option>
+              <option value="Sell">Venta (Sell)</option>
+            </select>
+          </label>
           <div id="wrapLotsDiv">
-            <label>Lotes / Capital<input type="number" step="any" inputmode="decimal" id="opLots" placeholder="0.10" required></label>
+            <label>Lotes / Cap.<input type="number" step="any" inputmode="decimal" id="opLots" placeholder="0.10" required></label>
           </div>
         </div>
         
@@ -151,30 +195,70 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
           <label>Capital (USD)<input type="number" step="any" inputmode="decimal" id="opCap" placeholder="100"></label>
           <label>Retorno (%)<input type="number" step="any" inputmode="decimal" id="opPct" placeholder="35.7"></label>
         </div>
+
+        <!-- RIESGO / BENEFICIO -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+          <label>Riesgo ($)<input type="number" step="any" id="opRisk" placeholder="Ej: 10"></label>
+          <label>Recompensa ($)<input type="number" step="any" id="opReward" placeholder="Ej: 30"></label>
+          <label>R:R (Auto)<input type="text" id="opRR" placeholder="1:3" readonly style="background:var(--panel2); color:var(--gold); font-weight:bold; text-align:center;"></label>
+        </div>
+
+        <!-- PSICOLOGÍA Y DISCIPLINA -->
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <label>Setup/Tag<input id="opTag" placeholder="Ej. Breakout"></label>
-          <label>R:R
-            <input id="opRR" list="rrList" placeholder="Elige o escribe...">
-            <datalist id="rrList">
-              <option value="1:1"></option><option value="1:1.5"></option><option value="1:2"></option><option value="1:2.5"></option><option value="1:3"></option><option value="1:4"></option><option value="2:1"></option><option value="3:1"></option>
-            </datalist>
+          <label>Emoción
+            <select id="opEmotion">
+              <option value="Neutral">Neutral</option>
+              <option value="Calmado">Calmado</option>
+              <option value="Confiado">Confiado</option>
+              <option value="Ansioso">Ansioso</option>
+              <option value="FOMO">FOMO</option>
+              <option value="Venganza">Venganza</option>
+              <option value="Miedo">Miedo</option>
+            </select>
+          </label>
+          <label>¿Respeté mis reglas?
+            <select id="opRules" onchange="toggleRuleReason()">
+              <option value="Sí">Sí ✅</option>
+              <option value="No">No ❌</option>
+            </select>
           </label>
         </div>
+        
+        <div id="wrapRuleReason" style="display:none">
+          <label>¿Por qué no respetaste?<input id="opRuleReason" placeholder="Ej: Moví el SL, usé lote alto..."></label>
+        </div>
+
+        <label>Setup/Tag<input id="opTag" placeholder="Ej. Breakout"></label>
         <label>Notas<input id="opNote" placeholder="Opcional"></label>
+        
         <button type="submit" class="btn primary" id="btnSaveOp">Guardar Operación</button>
       </form>
     </div>
+
+    <!-- HISTORIAL CON FILTROS -->
     <div class="card">
       <h2>Historial</h2>
+      <div class="filters">
+        <input type="text" id="filterAsset" placeholder="Filtrar por Activo (Ej: US30)" onkeyup="renderOpsTable()">
+        <select id="filterMonth" onchange="renderOpsTable()">
+          <option value="all">Todos los Meses</option>
+          <option value="08">Agosto</option>
+          <option value="09">Septiembre</option>
+          <option value="10">Octubre</option>
+          <option value="11">Noviembre</option>
+          <option value="12">Diciembre</option>
+        </select>
+      </div>
       <div class="tablewrap">
         <table>
-          <thead><tr><th style="width:20%">Fecha</th><th style="width:25%">Activo</th><th style="width:25%">P&L Real</th><th style="width:30%;text-align:right">Acciones</th></tr></thead>
+          <thead><tr><th style="width:15%">Fecha</th><th style="width:25%">Activo</th><th style="width:20%">P&L</th><th style="width:20%">R:R</th><th style="width:20%;text-align:right">Acc.</th></tr></thead>
           <tbody id="opsBody"></tbody>
         </table>
       </div>
     </div>
   </section>
 
+  <!-- PESTAÑA CUENTAS -->
   <section id="tab-accounts" class="tabpane">
     <div class="card">
       <h2>Crear Nueva Cuenta</h2>
@@ -213,31 +297,33 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
     </div>
   </section>
 
+  <!-- PESTAÑA STATS -->
   <section id="tab-stats" class="tabpane">
     <div class="card">
       <h2>Análisis de Rendimiento</h2>
-      <div class="statgrid" style="grid-template-columns:1fr 1fr 1fr">
-        <div class="stat"><span>Win Rate</span><strong id="statWR">0%</strong></div>
-        <div class="stat"><span>Profit F.</span><strong id="statPF">0</strong></div>
-        <div class="stat"><span>Ops</span><strong id="statOps">0</strong></div>
+      <div class="statgrid" style="grid-template-columns:1fr 1fr 1fr 1fr">
+        <div class="stat"><span>Win Rate</span><strong class="mono" id="statWR">0%</strong></div>
+        <div class="stat"><span>Profit F.</span><strong class="mono" id="statPF">0</strong></div>
+        <div class="stat"><span>Ops</span><strong class="mono" id="statOps">0</strong></div>
+        <div class="stat"><span>Max DD</span><strong class="mono" id="statDD">$0</strong></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+         <div class="stat"><span>Win Rate Long</span><strong class="mono" id="statWRBuy">0%</strong></div>
+         <div class="stat"><span>Win Rate Short</span><strong class="mono" id="statWRSell">0%</strong></div>
       </div>
     </div>
-    
-    <!-- NUEVO PANEL DE PORCENTAJES AUTOMÁTICOS -->
+
     <div class="card">
-      <h2>Rendimiento Porcentual</h2>
-      <div class="perf-row">
-        <div class="perf-name">Esta Semana</div>
-        <div class="perf-val" id="perfWeek">0.00%</div>
-      </div>
-      <div class="perf-row">
-        <div class="perf-name">Este Mes</div>
-        <div class="perf-val" id="perfMonth">0.00%</div>
-      </div>
-      <div class="perf-row">
-        <div class="perf-name">Este Año</div>
-        <div class="perf-val" id="perfYear">0.00%</div>
-      </div>
+      <h2>Calendario (Heatmap)</h2>
+      <div class="hm-header">Lun - Mar - Mié - Jue - Vie - Sáb - Dom</div>
+      <div class="heatmap-grid" id="heatmapGrid"></div>
+    </div>
+    
+    <div class="card">
+      <h2>Rendimiento Porcentual (Acumulado)</h2>
+      <div class="perf-row"><div class="perf-name">Esta Semana</div><div class="perf-val mono" id="perfWeek">0.00%</div></div>
+      <div class="perf-row"><div class="perf-name">Este Mes</div><div class="perf-val mono" id="perfMonth">0.00%</div></div>
+      <div class="perf-row"><div class="perf-name">Este Año</div><div class="perf-val mono" id="perfYear">0.00%</div></div>
     </div>
 
     <div class="card">
@@ -246,10 +332,11 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
     </div>
   </section>
 
+  <!-- PESTAÑA AJUSTES -->
   <section id="tab-settings" class="tabpane">
     <div class="card">
       <h2>Wallet Externa</h2>
-      <div style="font-size:24px;font-weight:800;color:var(--green)" id="walBalance">$0.00</div>
+      <div style="font-size:24px;font-weight:800;color:var(--green)" class="mono" id="walBalance">$0.00</div>
       <form id="walForm" style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <input type="number" step="any" id="walAmount" placeholder="Monto USD" required>
         <select id="walType"><option value="in">Entrada</option><option value="out">Salida</option></select>
@@ -291,7 +378,7 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
 </nav>
 
 <script>
-let DB = { accounts: [], ops: [], walletTx: [], ver: 3 };
+let DB = { accounts: [], ops: [], walletTx: [], ver: 4 };
 let currentTheme = localStorage.getItem('tj_theme') || 'dark';
 
 const el = id => document.getElementById(id);
@@ -324,6 +411,27 @@ function switchTab(tabId, btn){
   btn.classList.add('active');
   if(tabId === 'dash') setTimeout(drawChart, 100);
 }
+
+function toggleRuleReason() {
+  if(el('opRules').value === 'No') {
+    el('wrapRuleReason').style.display = 'flex';
+  } else {
+    el('wrapRuleReason').style.display = 'none';
+    el('opRuleReason').value = '';
+  }
+}
+
+// AUTO CALCULAR RR
+['opRisk', 'opReward'].forEach(id => el(id).addEventListener('input', () => {
+  const risk = parseFloat(el('opRisk').value);
+  const reward = parseFloat(el('opReward').value);
+  if(!isNaN(risk) && !isNaN(reward) && risk > 0) {
+    const rr = reward / risk;
+    el('opRR').value = '1:' + rr.toFixed(2).replace('.00', '');
+  } else {
+    el('opRR').value = '';
+  }
+}));
 
 function getAccBalance(accId){
   let acc = DB.accounts.find(a => a.id === accId);
@@ -358,10 +466,14 @@ function render(){
     if(o.date >= startMonth) pnlMonth += o.pnlUsd;
   });
   
+  // Actualizar Tarjetas con COLORES DINÁMICOS
   el('sDay').textContent = fmt(pnlDay);
-  el('sDay').className = pnlDay >= 0 ? 'pos' : 'neg';
+  el('sDay').className = 'mono ' + (pnlDay > 0 ? 'pos' : pnlDay < 0 ? 'neg' : '');
+  el('cardDay').className = 'stat ' + (pnlDay > 0 ? 'bg-pos' : pnlDay < 0 ? 'bg-neg' : '');
+  
   el('sMonth').textContent = fmt(pnlMonth);
-  el('sMonth').className = pnlMonth >= 0 ? 'pos' : 'neg';
+  el('sMonth').className = 'mono ' + (pnlMonth > 0 ? 'pos' : pnlMonth < 0 ? 'neg' : '');
+  el('cardMonth').className = 'stat ' + (pnlMonth > 0 ? 'bg-pos' : pnlMonth < 0 ? 'bg-neg' : '');
 
   const accOpts = DB.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
   if(el('opAccount')) el('opAccount').innerHTML = accOpts;
@@ -371,87 +483,159 @@ function render(){
     const bal = getAccBalance(a.id);
     return `<tr>
       <td><strong>${a.name}</strong><br><small>${a.type.toUpperCase()}</small></td>
-      <td class="${bal>=0?'pos':'neg'}">${fmt(bal)}</td>
+      <td class="mono ${bal>=0?'pos':'neg'}">${fmt(bal)}</td>
       <td style="text-align:right"><button class="del" onclick="delAcc('${a.id}')">✕</button></td>
     </tr>`;
   }).join('') || '<tr><td colspan="3" class="empty">Crea tu cuenta</td></tr>';
 
-  const sortedOps = [...DB.ops].sort((a,b) => b.date.localeCompare(a.date));
-  el('opsBody').innerHTML = sortedOps.map(o => {
+  renderOpsTable();
+
+  const wbal = DB.walletTx.reduce((s,t) => s + (t.type==='in'?t.amount:-t.amount), 0);
+  el('walBalance').textContent = fmt(wbal);
+
+  calcStats();
+  renderPercentages();
+  renderAssetBars();
+  renderHeatmap();
+
+  if(el('tab-dash').classList.contains('active')) drawChart();
+}
+
+function renderOpsTable() {
+  const filterAsset = el('filterAsset').value.toUpperCase();
+  const filterMonth = el('filterMonth').value;
+
+  let filtered = [...DB.ops].sort((a,b) => b.date.localeCompare(a.date));
+  
+  if(filterAsset) filtered = filtered.filter(o => o.asset.includes(filterAsset));
+  if(filterMonth !== 'all') filtered = filtered.filter(o => o.date.split('-')[1] === filterMonth);
+
+  el('opsBody').innerHTML = filtered.map(o => {
     return `<tr>
       <td>${o.date.split('-').reverse().slice(0,2).join('/')}</td>
-      <td><strong>${o.asset}</strong><br><small>${o.tag||''}</small></td>
-      <td class="${o.pnlUsd>=0?'pos':'neg'}"><strong>${fmt(o.pnlUsd)}</strong></td>
+      <td><strong>${o.asset}</strong><br><small style="color:${o.direction === 'Buy' ? 'var(--green)' : 'var(--red)'}">${o.direction || 'Trade'}</small></td>
+      <td class="mono ${o.pnlUsd>=0?'pos':'neg'}"><strong>${fmt(o.pnlUsd)}</strong></td>
+      <td class="mono">${o.rr || '--'}</td>
       <td style="text-align:right">
         <button class="edit" onclick="editOp('${o.id}')">✏️</button>
         <button class="del" onclick="delOp('${o.id}')">✕</button>
       </td>
     </tr>`;
-  }).join('') || '<tr><td colspan="4" class="empty">Sin operaciones</td></tr>';
+  }).join('') || '<tr><td colspan="5" class="empty">Sin operaciones</td></tr>';
+}
 
-  const wbal = DB.walletTx.reduce((s,t) => s + (t.type==='in'?t.amount:-t.amount), 0);
-  el('walBalance').textContent = fmt(wbal);
-
+function calcStats() {
   const n = DB.ops.length;
   const wins = DB.ops.filter(o => o.pnlUsd > 0).length;
   const grossW = DB.ops.filter(o => o.pnlUsd > 0).reduce((s,o) => s + o.pnlUsd, 0);
   const grossL = Math.abs(DB.ops.filter(o => o.pnlUsd < 0).reduce((s,o) => s + o.pnlUsd, 0));
+  
   el('statWR').textContent = n ? (wins/n*100).toFixed(1) + '%' : '0%';
   el('statPF').textContent = grossL > 0 ? (grossW/grossL).toFixed(2) : (grossW > 0 ? '∞' : '0');
   el('statOps').textContent = n;
 
-  // CÁLCULO AUTOMÁTICO DE PORCENTAJES
-  renderPercentages();
+  // Long / Short Win Rate
+  const buyOps = DB.ops.filter(o => o.direction === 'Buy');
+  const sellOps = DB.ops.filter(o => o.direction === 'Sell');
+  
+  const buyWins = buyOps.filter(o => o.pnlUsd > 0).length;
+  const sellWins = sellOps.filter(o => o.pnlUsd > 0).length;
+  
+  el('statWRBuy').textContent = buyOps.length ? (buyWins/buyOps.length*100).toFixed(1) + '%' : '0%';
+  el('statWRSell').textContent = sellOps.length ? (sellWins/sellOps.length*100).toFixed(1) + '%' : '0%';
 
-  renderAssetBars();
+  // Max Drawdown Calculation
+  let peak = 0;
+  let current = 0;
+  let maxDD = 0;
+  
+  const chronoOps = [...DB.ops].sort((a,b) => a.date.localeCompare(b.date));
+  DB.accounts.forEach(a => a.txs?.forEach(t => chronoOps.push({date: t.date, pnlUsd: t.type === 'deposit' ? t.amount : -t.amount}))); // Simplification
+  
+  // Sorting all events chronologically
+  const events = [];
+  DB.ops.forEach(o => events.push({date: o.date, val: o.pnlUsd}));
+  DB.accounts.forEach(a => a.txs?.forEach(t => events.push({date: t.date, val: (t.type === 'deposit' ? t.amount : -t.amount)})));
+  events.sort((a,b) => a.date.localeCompare(b.date));
 
-  if(el('tab-dash').classList.contains('active')) drawChart();
+  events.forEach(e => {
+    current += e.val;
+    if(current > peak) peak = current;
+    let dd = peak - current;
+    if(dd > maxDD) maxDD = dd;
+  });
+
+  el('statDD').textContent = fmt(-maxDD);
+  el('statDD').className = maxDD > 0 ? 'mono neg' : 'mono';
+}
+
+function renderHeatmap() {
+  const now = new Date(new Date().toLocaleString("en-US", {timeZone: "America/New_York"}));
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  
+  // Empezar en Lunes. (0=Domingo, 1=Lunes)
+  let firstDay = new Date(year, month, 1).getDay();
+  let padding = firstDay === 0 ? 6 : firstDay - 1; 
+
+  let html = '';
+  for(let i=0; i<padding; i++) html += `<div></div>`;
+  
+  // Daily aggregation
+  const daily = {};
+  DB.ops.forEach(o => daily[o.date] = (daily[o.date]||0) + o.pnlUsd);
+
+  const todayStr = today();
+
+  for(let d=1; d<=daysInMonth; d++) {
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const pnl = daily[dateStr] || 0;
+    
+    let cls = 'hm-day';
+    if(pnl > 0) cls += ' pos';
+    else if(pnl < 0) cls += ' neg';
+    if(dateStr === todayStr) cls += ' today';
+
+    html += `<div class="${cls}">${d}</div>`;
+  }
+  el('heatmapGrid').innerHTML = html;
 }
 
 function renderPercentages() {
   const now = new Date(new Date().toLocaleString("en-US", {timeZone: "America/New_York"}));
-  
-  // Bases de tiempo
   const todayStr = today();
   const d = new Date(todayStr + 'T00:00:00');
   
-  // Semana (últimos 7 días)
-  const weekAgo = new Date(d); weekAgo.setDate(d.getDate() - 7);
+  // Lunes de esta semana
+  let dow = d.getDay(); 
+  let diff = d.getDate() - dow + (dow === 0 ? -6 : 1); 
+  const weekAgo = new Date(d.setDate(diff)); 
   const weekStr = weekAgo.toISOString().split('T')[0];
-  
-  // Mes
+
   const monthStr = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-01';
-  
-  // Año
   const yearStr = now.getFullYear() + '-01-01';
 
-  // Capital inicial total (depósitos totales)
   let totalDeposits = 0;
   DB.accounts.forEach(acc => acc.txs?.forEach(t => { if(t.type === 'deposit') totalDeposits += t.amount; }));
-  if(totalDeposits === 0) totalDeposits = 1; // Evitar división por cero
+  if(totalDeposits === 0) totalDeposits = 1;
 
   let pnlWeek = 0, pnlMonth = 0, pnlYear = 0;
-  
   DB.ops.forEach(o => {
     if(o.date >= weekStr) pnlWeek += o.pnlUsd;
     if(o.date >= monthStr) pnlMonth += o.pnlUsd;
     if(o.date >= yearStr) pnlYear += o.pnlUsd;
   });
 
-  // Cálculo porcentual (P&L / Capital Base) * 100
-  const pctWeek = (pnlWeek / totalDeposits) * 100;
-  const pctMonth = (pnlMonth / totalDeposits) * 100;
-  const pctYear = (pnlYear / totalDeposits) * 100;
-
   const setP = (id, val) => {
     const elP = el(id);
     elP.textContent = (val > 0 ? '+' : '') + val.toFixed(2) + '%';
-    elP.className = 'perf-val ' + (val >= 0 ? 'pos' : 'neg');
+    elP.className = 'perf-val mono ' + (val >= 0 ? 'pos' : 'neg');
   };
 
-  setP('perfWeek', pctWeek);
-  setP('perfMonth', pctMonth);
-  setP('perfYear', pctYear);
+  setP('perfWeek', (pnlWeek / totalDeposits) * 100);
+  setP('perfMonth', (pnlMonth / totalDeposits) * 100);
+  setP('perfYear', (pnlYear / totalDeposits) * 100);
 }
 
 function renderAssetBars() {
@@ -472,7 +656,7 @@ function renderAssetBars() {
     <div class="barrow">
       <div class="barlabel">${a.asset}</div>
       <div class="bartrack"><div class="barfill" style="width:${(a.count / maxC * 100).toFixed(1)}%"></div></div>
-      <div class="barval">${a.count} ops <span class="${a.pnl >= 0 ? 'pos' : 'neg'}">${fmt(a.pnl)}</span></div>
+      <div class="barval mono">${a.count} ops <span class="${a.pnl >= 0 ? 'pos' : 'neg'}">${fmt(a.pnl)}</span></div>
     </div>`).join('');
 }
 
@@ -513,9 +697,15 @@ el('opForm').addEventListener('submit', e => {
     date: el('opDate').value,
     accId: accId,
     asset: el('opAsset').value.toUpperCase(),
+    direction: el('opDir').value,
     type: acc.type,
-    tag: el('opTag').value,
+    emotion: el('opEmotion').value,
+    rules: el('opRules').value,
+    ruleReason: el('opRuleReason').value,
+    risk: parseFloat(el('opRisk').value) || 0,
+    reward: parseFloat(el('opReward').value) || 0,
     rr: el('opRR').value,
+    tag: el('opTag').value,
     note: el('opNote').value,
   };
 
@@ -554,6 +744,7 @@ function resetOpForm(){
   el('opId').value = '';
   el('opDate').value = today();
   el('formTitle').textContent = 'Nueva Operación';
+  el('wrapRuleReason').style.display = 'none';
   updateOpForm();
 }
 
@@ -565,10 +756,18 @@ function editOp(id) {
   el('opAccount').value = o.accId;
   updateOpForm();
   el('opAsset').value = o.asset;
-  el('opTag').value = o.tag || '';
+  el('opDir').value = o.direction || 'Buy';
+  el('opEmotion').value = o.emotion || 'Neutral';
+  el('opRules').value = o.rules || 'Sí';
+  el('opRuleReason').value = o.ruleReason || '';
+  el('opRisk').value = o.risk || '';
+  el('opReward').value = o.reward || '';
   el('opRR').value = o.rr || '';
+  el('opTag').value = o.tag || '';
   el('opNote').value = o.note || '';
   
+  toggleRuleReason();
+
   if(o.type === 'exchange'){
     el('opCap').value = o.cap;
     el('opPct').value = o.pct;
@@ -623,7 +822,7 @@ el('walForm').addEventListener('submit', e => {
   save(); render(); el('walForm').reset();
 });
 
-// SVG CHART (LÍNEA FINA Y PUNTOS)
+// SVG CHART INTERACTIVO
 function drawChart(){
   const svg = el('equitySvg');
   const linePath = el('chartLinePath');
@@ -631,11 +830,9 @@ function drawChart(){
   const dotsGroup = el('chartDots');
   const gridGroup = el('chartGrid');
   
-  // Limpiar
   dotsGroup.innerHTML = '';
   gridGroup.innerHTML = '';
 
-  // Agrupar por fecha
   const daily = {};
   DB.accounts.forEach(a => a.txs?.forEach(t => {
      daily[t.date] = (daily[t.date]||0) + (t.type === 'deposit' ? t.amount : -t.amount);
@@ -647,7 +844,6 @@ function drawChart(){
   if(dates.length === 0){
     linePath.setAttribute('d', '');
     areaPath.setAttribute('d', '');
-    // Texto por defecto
     const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
     text.setAttribute('x', '50%'); text.setAttribute('y', '50%');
     text.setAttribute('text-anchor', 'middle'); text.setAttribute('fill', 'var(--muted)');
@@ -656,7 +852,6 @@ function drawChart(){
     return;
   }
 
-  // Construir puntos. Aseguramos que empiece en 0.
   let cap = 0;
   let pts = [{ date: 'Inicio', val: 0, label: '' }];
   
@@ -672,14 +867,12 @@ function drawChart(){
   const getY = v => H - pad - ((v - minV) / (maxV - minV || 1)) * (H - pad*2);
   const getX = i => pad + (i / (pts.length-1 || 1)) * (W - pad*2);
 
-  // Línea base (Grid)
   const baseLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
   baseLine.setAttribute('x1', pad); baseLine.setAttribute('y1', H - pad);
   baseLine.setAttribute('x2', W - pad); baseLine.setAttribute('y2', H - pad);
   baseLine.setAttribute('class', 'chart-grid-line');
   gridGroup.appendChild(baseLine);
 
-  // Generar Curva Suavizada
   let dPath = `M ${getX(0)},${getY(pts[0].val)}`;
   for(let i=0; i<pts.length-1; i++){
       const x_mid = (getX(i) + getX(i+1)) / 2;
@@ -689,30 +882,38 @@ function drawChart(){
   dPath += ` L ${getX(pts.length-1)},${getY(pts[pts.length-1].val)}`;
   
   linePath.setAttribute('d', dPath);
-  
-  // Área
   const areaD = dPath + ` L ${getX(pts.length-1)},${H} L ${getX(0)},${H} Z`;
   areaPath.setAttribute('d', areaD);
 
-  // Dibujar puntos y etiquetas
+  // Dibujar puntos interactivos
   pts.forEach((p, i) => {
-    if (i === 0 && p.val === 0 && dates.length > 0) return; // Ocultar el punto 0 si no es el unico
+    if (i === 0 && p.val === 0 && dates.length > 0) return; 
 
     const cx = getX(i);
     const cy = getY(p.val);
     
-    // Circle
     const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
     circle.setAttribute('cx', cx); circle.setAttribute('cy', cy);
-    circle.setAttribute('r', '3'); circle.setAttribute('class', 'chart-dot');
+    circle.setAttribute('r', '4'); circle.setAttribute('class', 'chart-dot');
+    
+    // TOOLTIP EVENT
+    circle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const tooltip = el('tooltip');
+        tooltip.style.opacity = '1';
+        tooltip.style.left = `${cx / 4}%`; // Convertir coordenadas SVG a %
+        tooltip.style.top = `${cy / 2}%`;
+        tooltip.innerHTML = `Día: ${p.date}<br>Balance: ${fmt(p.val)}`;
+        
+        setTimeout(() => { tooltip.style.opacity = '0'; }, 3000);
+    });
+    
     dotsGroup.appendChild(circle);
 
-    // Label (Solo en el primer punto o si hay pocos datos para no saturar)
     if (i === 1 || pts.length < 5 || i === pts.length-1) {
         const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
         text.setAttribute('x', cx); text.setAttribute('y', cy - 8);
         text.setAttribute('class', 'chart-label');
-        // Si es el primer depósito, mostramos el monto total, si es operación mostramos PnL del día
         let txt = p.val === daily[p.date] ? p.label : fmt(p.val);
         text.textContent = txt; 
         dotsGroup.appendChild(text);
@@ -723,6 +924,7 @@ function drawChart(){
 window.addEventListener('resize', () => {
   if(el('tab-dash').classList.contains('active')) drawChart();
 });
+document.addEventListener('click', () => { el('tooltip').style.opacity = '0'; });
 
 function download(filename, text, type, isJson = false) {
   try {
@@ -756,10 +958,10 @@ function exportData(format){
       el('backupModal').classList.add('active');
   }
   else if(format === 'csv'){
-    let csv = "Fecha,Cuenta,Activo,Tipo,PnL_USD,Tag,RR,Notas\n";
+    let csv = "Fecha,Cuenta,Activo,Dir,PnL_USD,Emocion,Reglas,Riesgo,Recompensa,RR,Notas\n";
     DB.ops.forEach(o => {
       const accName = DB.accounts.find(a => a.id === o.accId)?.name || '';
-      csv += `${o.date},"${accName}","${o.asset}","${o.type}",${o.pnlUsd},"${o.tag||''}","${o.rr||''}","${o.note||''}"\n`;
+      csv += `${o.date},"${accName}","${o.asset}","${o.direction||''}",${o.pnlUsd},"${o.emotion||''}","${o.rules||''}",${o.risk||0},${o.reward||0},"${o.rr||''}","${o.note||''}"\n`;
     });
     download(`TradeJournal_Ops_${today()}.csv`, csv, 'text/csv');
   }
@@ -788,7 +990,7 @@ function importData(e){
 
 function clearAll(){
   if(confirm('¿Borrar TODO? No se puede deshacer.') && confirm('¿Estás completamente seguro?')) {
-    DB = { accounts: [], ops: [], walletTx: [], ver: 3 };
+    DB = { accounts: [], ops: [], walletTx: [], ver: 4 };
     save(); render();
   }
 }
