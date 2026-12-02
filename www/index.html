@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Trade Journal Pro 2.0</title>
+<title>Trade Journal Pro 2.1</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap');
 
@@ -25,7 +25,6 @@ body{background:var(--bg);color:var(--text);font-size:14px;line-height:1.45;padd
 .brand p{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
 .icon-btn{background:var(--panel);border:1px solid var(--border);color:var(--text);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;font-size:18px}
 
-/* ANIMACIONES */
 .tabpane{display:none}
 .tabpane.active{display:block;animation:fadeIn 0.4s ease forwards}
 @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
@@ -33,14 +32,12 @@ body{background:var(--bg);color:var(--text);font-size:14px;line-height:1.45;padd
 .card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 20px rgba(0,0,0,0.1);transition:background 0.3s}
 .card h2{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
 
-/* TIPOGRAFÍA MONOESPACIADA PARA NÚMEROS */
 .mono { font-family: 'Roboto Mono', 'Courier New', monospace; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
 
 .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .stat{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px;transition: background 0.3s;}
 .stat span{font-size:10px;color:var(--muted);text-transform:uppercase;font-weight:700;letter-spacing:0.5px}
 .stat strong{display:block;font-size:18px;font-weight:800;margin-top:4px}
-/* FONDOS DINÁMICOS */
 .stat.bg-pos { background: rgba(0, 214, 143, 0.08); border-color: rgba(0, 214, 143, 0.3); }
 .stat.bg-neg { background: rgba(255, 77, 109, 0.08); border-color: rgba(255, 77, 109, 0.3); }
 
@@ -56,7 +53,6 @@ textarea{resize:vertical;min-height:60px}
 .btn.ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
 .btn.danger{background:rgba(255,77,109,0.15);color:var(--red);border:1px solid rgba(255,77,109,0.3)}
 
-/* TABLAS Y FILTROS */
 .tablewrap{overflow-x:auto;margin-top:10px;border-radius:12px;border:1px solid var(--border)}
 table{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed}
 th{background:var(--panel2);color:var(--muted);padding:10px 6px;text-align:left;font-size:9px;text-transform:uppercase;font-weight:700}
@@ -67,7 +63,6 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
 .filters{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap}
 .filters select, .filters input { padding: 8px; font-size: 12px; border-radius: 8px; flex: 1; min-width: 120px; }
 
-/* BOTTOM NAV PREMIUM */
 .bottom-nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:450px;background:rgba(8, 28, 21, 0.95);backdrop-filter:blur(10px);border:1px solid var(--copper);border-radius:50px;display:flex;justify-content:space-around;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,0.5);z-index:100}
 [data-theme="light"] .bottom-nav{background:rgba(255,255,255,0.95);border-color:var(--gold)}
 .nav-item{background:transparent;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9px;font-weight:700;cursor:pointer;transition:0.3s;padding:6px 12px;border-radius:30px}
@@ -75,15 +70,16 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
 .nav-item svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .nav-item.active svg{stroke:var(--gold)}
 
-/* CHART (SVG Y TOOLTIP) */
-.chart-wrap{height:220px;width:100%;position:relative;padding:10px 0}
+/* CHART (ESTILO BERKSHIRE) */
+.chart-wrap{height:240px;width:100%;position:relative;padding:10px 0}
 #equitySvg{width:100%;height:100%;display:block;overflow:visible}
-.chart-line{fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0px 2px 4px rgba(212,175,55,0.4))}
-.chart-area{fill:url(#goldGradient);opacity:0.3}
-.chart-dot{fill:var(--gold);stroke:var(--bg);stroke-width:1.5;cursor:pointer;transition:r 0.2s;}
-.chart-dot:hover{ r: 6; }
-.chart-label{fill:var(--gold);font-size:10px;font-weight:bold;text-anchor:middle;font-family:'Roboto Mono', monospace;}
-.chart-grid-line{stroke:var(--border);stroke-width:1;stroke-dasharray:2 2}
+/* GROSOR DE LÍNEA AJUSTADO A 2PX */
+.chart-line{fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0px 2px 4px rgba(212,175,55,0.3))}
+.chart-area{fill:url(#goldGradient);opacity:0.15}
+.chart-dot{fill:var(--panel);stroke:var(--gold);stroke-width:2;}
+.chart-grid-line{stroke:var(--border);stroke-width:1;}
+.chart-axis-text{fill:var(--muted);font-size:9px;font-family:'Roboto Mono', monospace;}
+.chart-capital-line{stroke:var(--copper);stroke-width:1.5;stroke-dasharray:4 4;opacity:0.6;}
 #tooltip{position:absolute;background:var(--panel);border:1px solid var(--gold);padding:8px;border-radius:8px;font-size:11px;pointer-events:none;opacity:0;transition:opacity 0.2s;z-index:10;box-shadow:0 4px 10px rgba(0,0,0,0.3);color:var(--text);transform:translate(-50%, -100%);margin-top:-10px;white-space:nowrap;font-weight:bold;}
 
 /* BARRAS Y PORCENTAJES */
@@ -92,18 +88,21 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
 .bartrack{height:8px;background:rgba(255,255,255,0.06);border-radius:6px;overflow:hidden}
 .barfill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--gold),var(--copper));transition:width 0.4s ease}
 .barval{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.perf-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+
+/* HISTORIAL PORCENTUAL */
+.perf-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;font-weight:700;}
 .perf-row:last-child{border-bottom:none}
-.perf-name{font-size:13px;font-weight:700}
 .perf-val{font-size:14px;font-weight:800}
 
 /* HEATMAP CALENDAR */
-.heatmap-grid{display:grid;grid-template-columns:repeat(7, 1fr);gap:4px;margin-top:10px}
-.hm-day{aspect-ratio:1;border-radius:4px;background:var(--panel2);display:flex;justify-content:center;align-items:center;font-size:10px;font-weight:bold;color:var(--muted);border:1px solid transparent}
-.hm-day.pos{background:rgba(0,214,143,0.3);color:var(--green);border-color:var(--green)}
-.hm-day.neg{background:rgba(255,77,109,0.3);color:var(--red);border-color:var(--red)}
+.hm-header-row{display:grid;grid-template-columns:repeat(7, 1fr);gap:4px;margin-bottom:5px;}
+.hm-header{font-size:9px;text-align:center;color:var(--muted);font-weight:bold;text-transform:uppercase;}
+.heatmap-grid{display:grid;grid-template-columns:repeat(7, 1fr);gap:4px;}
+.hm-day{aspect-ratio:1;border-radius:6px;background:var(--panel2);display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:11px;font-weight:bold;color:var(--muted);border:1px solid transparent;}
+.hm-day span{font-size:8px; font-weight:normal; opacity:0.7; margin-top:1px;}
+.hm-day.pos{background:rgba(0,214,143,0.2);color:var(--green);border-color:rgba(0,214,143,0.5)}
+.hm-day.neg{background:rgba(255,77,109,0.2);color:var(--red);border-color:rgba(255,77,109,0.5)}
 .hm-day.today{border:1px solid var(--gold);}
-.hm-header{font-size:10px;text-align:center;color:var(--muted);font-weight:bold;margin-bottom:5px}
 
 /* MODAL COPIAR */
 .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:1000;padding:20px;align-items:center;justify-content:center}
@@ -117,12 +116,11 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
   <header class="topbar">
     <div class="brand">
       <h1>Trade Journal PRO</h1>
-      <p>Institutional Edition 2.0</p>
+      <p>Institutional Edition 2.1</p>
     </div>
     <button class="icon-btn" id="themeToggle" onclick="toggleTheme()">🌙</button>
   </header>
 
-  <!-- PESTAÑA PANEL -->
   <section id="tab-dash" class="tabpane active">
     <div class="card" style="background:linear-gradient(135deg,rgba(212,175,55,0.1),transparent);border-color:var(--copper)">
       <h2>Balance Total (USD Real)</h2>
@@ -136,7 +134,7 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
     <div class="card">
       <h2>Curva de Capital</h2>
       <div class="chart-wrap">
-        <svg id="equitySvg" viewBox="0 0 400 200" preserveAspectRatio="none">
+        <svg id="equitySvg" viewBox="0 0 400 240" preserveAspectRatio="none">
             <defs>
                 <linearGradient id="goldGradient" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stop-color="var(--gold)" stop-opacity="1"/>
@@ -147,13 +145,13 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
             <path id="chartAreaPath" class="chart-area" d=""></path>
             <path id="chartLinePath" class="chart-line" d=""></path>
             <g id="chartDots"></g>
+            <g id="chartHitboxes"></g>
         </svg>
         <div id="tooltip"></div>
       </div>
     </div>
   </section>
 
-  <!-- PESTAÑA OPERACIONES -->
   <section id="tab-ops" class="tabpane">
     <div class="card">
       <h2 id="formTitle">Nueva Operación</h2>
@@ -196,14 +194,12 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
           <label>Retorno (%)<input type="number" step="any" inputmode="decimal" id="opPct" placeholder="35.7"></label>
         </div>
 
-        <!-- RIESGO / BENEFICIO -->
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
           <label>Riesgo ($)<input type="number" step="any" id="opRisk" placeholder="Ej: 10"></label>
           <label>Recompensa ($)<input type="number" step="any" id="opReward" placeholder="Ej: 30"></label>
           <label>R:R (Auto)<input type="text" id="opRR" placeholder="1:3" readonly style="background:var(--panel2); color:var(--gold); font-weight:bold; text-align:center;"></label>
         </div>
 
-        <!-- PSICOLOGÍA Y DISCIPLINA -->
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
           <label>Emoción
             <select id="opEmotion">
@@ -235,7 +231,6 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
       </form>
     </div>
 
-    <!-- HISTORIAL CON FILTROS -->
     <div class="card">
       <h2>Historial</h2>
       <div class="filters">
@@ -258,7 +253,6 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
     </div>
   </section>
 
-  <!-- PESTAÑA CUENTAS -->
   <section id="tab-accounts" class="tabpane">
     <div class="card">
       <h2>Crear Nueva Cuenta</h2>
@@ -297,7 +291,6 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
     </div>
   </section>
 
-  <!-- PESTAÑA STATS -->
   <section id="tab-stats" class="tabpane">
     <div class="card">
       <h2>Análisis de Rendimiento</h2>
@@ -314,16 +307,16 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
     </div>
 
     <div class="card">
-      <h2>Calendario (Heatmap)</h2>
-      <div class="hm-header">Lun - Mar - Mié - Jue - Vie - Sáb - Dom</div>
+      <h2>Calendario <span id="calMonthName" style="color:var(--gold); font-weight:bold; font-size:10px;"></span></h2>
+      <div class="hm-header-row">
+        <div class="hm-header">Lun</div><div class="hm-header">Mar</div><div class="hm-header">Mié</div><div class="hm-header">Jue</div><div class="hm-header">Vie</div><div class="hm-header">Sáb</div><div class="hm-header">Dom</div>
+      </div>
       <div class="heatmap-grid" id="heatmapGrid"></div>
     </div>
     
     <div class="card">
-      <h2>Rendimiento Porcentual (Acumulado)</h2>
-      <div class="perf-row"><div class="perf-name">Esta Semana</div><div class="perf-val mono" id="perfWeek">0.00%</div></div>
-      <div class="perf-row"><div class="perf-name">Este Mes</div><div class="perf-val mono" id="perfMonth">0.00%</div></div>
-      <div class="perf-row"><div class="perf-name">Este Año</div><div class="perf-val mono" id="perfYear">0.00%</div></div>
+      <h2>Historial Porcentual (Mensual)</h2>
+      <div id="perfHistoryList"></div>
     </div>
 
     <div class="card">
@@ -332,7 +325,6 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
     </div>
   </section>
 
-  <!-- PESTAÑA AJUSTES -->
   <section id="tab-settings" class="tabpane">
     <div class="card">
       <h2>Wallet Externa</h2>
@@ -358,11 +350,9 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
   </section>
 </div>
 
-<!-- MODAL DE RESPALDO MANUAL -->
 <div id="backupModal" class="modal">
   <div class="modal-content">
     <h2 style="color:var(--gold); margin-bottom:10px">Respaldo (Copia este texto)</h2>
-    <p style="font-size:12px; color:var(--muted)">Android bloqueó la descarga. Copia este texto y pégalo en Notas o un correo para guardarlo.</p>
     <textarea id="backupText" readonly></textarea>
     <button class="btn primary" onclick="copyBackup()">Copiar al portapapeles</button>
     <button class="btn ghost" style="margin-top:10px" onclick="document.getElementById('backupModal').classList.remove('active')">Cerrar</button>
@@ -378,7 +368,7 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
 </nav>
 
 <script>
-let DB = { accounts: [], ops: [], walletTx: [], ver: 4 };
+let DB = { accounts: [], ops: [], walletTx: [], ver: 5 };
 let currentTheme = localStorage.getItem('tj_theme') || 'dark';
 
 const el = id => document.getElementById(id);
@@ -421,7 +411,6 @@ function toggleRuleReason() {
   }
 }
 
-// AUTO CALCULAR RR
 ['opRisk', 'opReward'].forEach(id => el(id).addEventListener('input', () => {
   const risk = parseFloat(el('opRisk').value);
   const reward = parseFloat(el('opReward').value);
@@ -466,7 +455,6 @@ function render(){
     if(o.date >= startMonth) pnlMonth += o.pnlUsd;
   });
   
-  // Actualizar Tarjetas con COLORES DINÁMICOS
   el('sDay').textContent = fmt(pnlDay);
   el('sDay').className = 'mono ' + (pnlDay > 0 ? 'pos' : pnlDay < 0 ? 'neg' : '');
   el('cardDay').className = 'stat ' + (pnlDay > 0 ? 'bg-pos' : pnlDay < 0 ? 'bg-neg' : '');
@@ -489,12 +477,11 @@ function render(){
   }).join('') || '<tr><td colspan="3" class="empty">Crea tu cuenta</td></tr>';
 
   renderOpsTable();
-
   const wbal = DB.walletTx.reduce((s,t) => s + (t.type==='in'?t.amount:-t.amount), 0);
   el('walBalance').textContent = fmt(wbal);
 
   calcStats();
-  renderPercentages();
+  renderPerfHistory();
   renderAssetBars();
   renderHeatmap();
 
@@ -534,25 +521,15 @@ function calcStats() {
   el('statPF').textContent = grossL > 0 ? (grossW/grossL).toFixed(2) : (grossW > 0 ? '∞' : '0');
   el('statOps').textContent = n;
 
-  // Long / Short Win Rate
   const buyOps = DB.ops.filter(o => o.direction === 'Buy');
   const sellOps = DB.ops.filter(o => o.direction === 'Sell');
-  
   const buyWins = buyOps.filter(o => o.pnlUsd > 0).length;
   const sellWins = sellOps.filter(o => o.pnlUsd > 0).length;
   
   el('statWRBuy').textContent = buyOps.length ? (buyWins/buyOps.length*100).toFixed(1) + '%' : '0%';
   el('statWRSell').textContent = sellOps.length ? (sellWins/sellOps.length*100).toFixed(1) + '%' : '0%';
 
-  // Max Drawdown Calculation
-  let peak = 0;
-  let current = 0;
-  let maxDD = 0;
-  
-  const chronoOps = [...DB.ops].sort((a,b) => a.date.localeCompare(b.date));
-  DB.accounts.forEach(a => a.txs?.forEach(t => chronoOps.push({date: t.date, pnlUsd: t.type === 'deposit' ? t.amount : -t.amount}))); // Simplification
-  
-  // Sorting all events chronologically
+  let peak = 0, current = 0, maxDD = 0;
   const events = [];
   DB.ops.forEach(o => events.push({date: o.date, val: o.pnlUsd}));
   DB.accounts.forEach(a => a.txs?.forEach(t => events.push({date: t.date, val: (t.type === 'deposit' ? t.amount : -t.amount)})));
@@ -575,17 +552,17 @@ function renderHeatmap() {
   const month = now.getMonth();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   
-  // Empezar en Lunes. (0=Domingo, 1=Lunes)
+  const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+  el('calMonthName').textContent = monthNames[month] + ' ' + year;
+
   let firstDay = new Date(year, month, 1).getDay();
   let padding = firstDay === 0 ? 6 : firstDay - 1; 
 
   let html = '';
   for(let i=0; i<padding; i++) html += `<div></div>`;
   
-  // Daily aggregation
   const daily = {};
   DB.ops.forEach(o => daily[o.date] = (daily[o.date]||0) + o.pnlUsd);
-
   const todayStr = today();
 
   for(let d=1; d<=daysInMonth; d++) {
@@ -602,40 +579,42 @@ function renderHeatmap() {
   el('heatmapGrid').innerHTML = html;
 }
 
-function renderPercentages() {
-  const now = new Date(new Date().toLocaleString("en-US", {timeZone: "America/New_York"}));
-  const todayStr = today();
-  const d = new Date(todayStr + 'T00:00:00');
-  
-  // Lunes de esta semana
-  let dow = d.getDay(); 
-  let diff = d.getDate() - dow + (dow === 0 ? -6 : 1); 
-  const weekAgo = new Date(d.setDate(diff)); 
-  const weekStr = weekAgo.toISOString().split('T')[0];
+function renderPerfHistory() {
+  const monthly = {};
+  DB.accounts.forEach(acc => acc.txs?.forEach(t => {
+      const m = t.date.split('-')[0] + '-' + t.date.split('-')[1];
+      if(!monthly[m]) monthly[m] = { dep: 0, pnl: 0 };
+      monthly[m].dep += (t.type === 'deposit' ? t.amount : -t.amount);
+  }));
 
-  const monthStr = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-01';
-  const yearStr = now.getFullYear() + '-01-01';
-
-  let totalDeposits = 0;
-  DB.accounts.forEach(acc => acc.txs?.forEach(t => { if(t.type === 'deposit') totalDeposits += t.amount; }));
-  if(totalDeposits === 0) totalDeposits = 1;
-
-  let pnlWeek = 0, pnlMonth = 0, pnlYear = 0;
   DB.ops.forEach(o => {
-    if(o.date >= weekStr) pnlWeek += o.pnlUsd;
-    if(o.date >= monthStr) pnlMonth += o.pnlUsd;
-    if(o.date >= yearStr) pnlYear += o.pnlUsd;
+      const m = o.date.split('-')[0] + '-' + o.date.split('-')[1];
+      if(!monthly[m]) monthly[m] = { dep: 0, pnl: 0 };
+      monthly[m].pnl += o.pnlUsd;
   });
 
-  const setP = (id, val) => {
-    const elP = el(id);
-    elP.textContent = (val > 0 ? '+' : '') + val.toFixed(2) + '%';
-    elP.className = 'perf-val mono ' + (val >= 0 ? 'pos' : 'neg');
-  };
+  const months = Object.keys(monthly).sort().reverse();
+  
+  let html = '';
+  const monthNames = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
 
-  setP('perfWeek', (pnlWeek / totalDeposits) * 100);
-  setP('perfMonth', (pnlMonth / totalDeposits) * 100);
-  setP('perfYear', (pnlYear / totalDeposits) * 100);
+  months.forEach(m => {
+      const [y, mo] = m.split('-');
+      const data = monthly[m];
+      const base = data.dep > 0 ? data.dep : 1; 
+      const pct = (data.pnl / base) * 100;
+      
+      const cls = pct >= 0 ? 'pos' : 'neg';
+      const sign = pct > 0 ? '+' : '';
+
+      html += `
+      <div class="perf-row">
+        <div>${monthNames[parseInt(mo)-1]} ${y}</div>
+        <div class="perf-val mono ${cls}">${sign}${pct.toFixed(2)}%</div>
+      </div>`;
+  });
+
+  el('perfHistoryList').innerHTML = html || '<div class="empty">Sin datos</div>';
 }
 
 function renderAssetBars() {
@@ -669,7 +648,7 @@ function updateOpForm() {
     el('wrapPnlLots').style.display = 'none';
     el('wrapLotsDiv').style.display = 'none';
     el('wrapPct').style.display = 'grid';
-    el('wrapPct').style.gridTemplateColumns = '1fr 1fr';
+    el('wrapPct').gridTemplateColumns = '1fr 1fr';
   } else {
     el('wrapPnlLots').style.display = 'flex';
     el('wrapLotsDiv').style.display = 'block';
@@ -822,15 +801,16 @@ el('walForm').addEventListener('submit', e => {
   save(); render(); el('walForm').reset();
 });
 
-// SVG CHART INTERACTIVO
 function drawChart(){
   const svg = el('equitySvg');
   const linePath = el('chartLinePath');
   const areaPath = el('chartAreaPath');
   const dotsGroup = el('chartDots');
+  const hitboxesGroup = el('chartHitboxes');
   const gridGroup = el('chartGrid');
   
   dotsGroup.innerHTML = '';
+  hitboxesGroup.innerHTML = '';
   gridGroup.innerHTML = '';
 
   const daily = {};
@@ -853,25 +833,48 @@ function drawChart(){
   }
 
   let cap = 0;
-  let pts = [{ date: 'Inicio', val: 0, label: '' }];
+  let pts = [{ date: 'Inicio', val: 0 }];
   
   dates.forEach(d => {
     cap += daily[d];
-    pts.push({ date: d, val: cap, label: fmt(daily[d]) });
+    pts.push({ date: d, val: cap });
   });
 
-  const W = 400, H = 200, pad = 20;
+  const W = 400, H = 240, padL = 45, padR = 20, padT = 20, padB = 20;
   const minV = Math.min(...pts.map(p=>p.val), 0);
   const maxV = Math.max(...pts.map(p=>p.val), 1);
   
-  const getY = v => H - pad - ((v - minV) / (maxV - minV || 1)) * (H - pad*2);
-  const getX = i => pad + (i / (pts.length-1 || 1)) * (W - pad*2);
+  const getY = v => H - padB - ((v - minV) / (maxV - minV || 1)) * (H - padT - padB);
+  const getX = i => padL + (i / (pts.length-1 || 1)) * (W - padL - padR);
 
-  const baseLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-  baseLine.setAttribute('x1', pad); baseLine.setAttribute('y1', H - pad);
-  baseLine.setAttribute('x2', W - pad); baseLine.setAttribute('y2', H - pad);
-  baseLine.setAttribute('class', 'chart-grid-line');
-  gridGroup.appendChild(baseLine);
+  const steps = 4;
+  for(let i=0; i<=steps; i++) {
+      const val = minV + (maxV - minV) * (i / steps);
+      const y = getY(val);
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', padL); line.setAttribute('y1', y);
+      line.setAttribute('x2', W - padR); line.setAttribute('y2', y);
+      line.setAttribute('class', 'chart-grid-line');
+      gridGroup.appendChild(line);
+
+      const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      txt.setAttribute('x', padL - 5); txt.setAttribute('y', y + 3);
+      txt.setAttribute('text-anchor', 'end');
+      txt.setAttribute('class', 'chart-axis-text');
+      txt.textContent = fmt(val).replace('.00', '');
+      gridGroup.appendChild(txt);
+  }
+
+  let totalDep = 0;
+  DB.accounts.forEach(a => a.txs?.forEach(t => { if(t.type === 'deposit') totalDep += t.amount; }));
+  if (totalDep > 0) {
+      const yDep = getY(totalDep);
+      const depLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      depLine.setAttribute('x1', padL); depLine.setAttribute('y1', yDep);
+      depLine.setAttribute('x2', W - padR); depLine.setAttribute('y2', yDep);
+      depLine.setAttribute('class', 'chart-capital-line');
+      gridGroup.appendChild(depLine);
+  }
 
   let dPath = `M ${getX(0)},${getY(pts[0].val)}`;
   for(let i=0; i<pts.length-1; i++){
@@ -885,39 +888,47 @@ function drawChart(){
   const areaD = dPath + ` L ${getX(pts.length-1)},${H} L ${getX(0)},${H} Z`;
   areaPath.setAttribute('d', areaD);
 
-  // Dibujar puntos interactivos
-  pts.forEach((p, i) => {
-    if (i === 0 && p.val === 0 && dates.length > 0) return; 
+  const lastP = pts[pts.length-1];
+  const cx = getX(pts.length-1);
+  const cy = getY(lastP.val);
+  
+  const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  circle.setAttribute('cx', cx); circle.setAttribute('cy', cy);
+  circle.setAttribute('r', '5'); circle.setAttribute('class', 'chart-dot');
+  dotsGroup.appendChild(circle);
 
-    const cx = getX(i);
-    const cy = getY(p.val);
+  pts.forEach((p, i) => {
+    if (i === 0) return;
+    const hx = getX(i);
+    const hy = getY(p.val);
     
-    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    circle.setAttribute('cx', cx); circle.setAttribute('cy', cy);
-    circle.setAttribute('r', '4'); circle.setAttribute('class', 'chart-dot');
+    const hit = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    hit.setAttribute('x', hx - 10); hit.setAttribute('y', padT);
+    hit.setAttribute('width', 20); hit.setAttribute('height', H - padT - padB);
+    hit.setAttribute('fill', 'transparent');
+    hit.style.cursor = 'pointer';
     
-    // TOOLTIP EVENT
-    circle.addEventListener('click', (e) => {
+    hit.addEventListener('click', (e) => {
         e.stopPropagation();
         const tooltip = el('tooltip');
-        tooltip.style.opacity = '1';
-        tooltip.style.left = `${cx / 4}%`; // Convertir coordenadas SVG a %
-        tooltip.style.top = `${cy / 2}%`;
-        tooltip.innerHTML = `Día: ${p.date}<br>Balance: ${fmt(p.val)}`;
         
-        setTimeout(() => { tooltip.style.opacity = '0'; }, 3000);
+        const dayOps = DB.ops.filter(o => o.date === p.date);
+        let content = '';
+        if (dayOps.length > 0) {
+            const lastOp = dayOps[dayOps.length - 1];
+            content = `Trade: ${lastOp.asset} | ${fmt(lastOp.pnlUsd)} | R:R ${lastOp.rr || '--'} | Emo: ${lastOp.emotion || '--'}`;
+        } else {
+            content = `Depósito: ${fmt(daily[p.date])}`;
+        }
+        
+        tooltip.style.opacity = '1';
+        tooltip.style.left = `${(hx / W) * 100}%`;
+        tooltip.style.top = `${(hy / H) * 100}%`;
+        tooltip.innerHTML = `<div style="font-size:10px; color:var(--muted); margin-bottom:4px">${p.date}</div>` + content;
+        
+        setTimeout(() => { tooltip.style.opacity = '0'; }, 3500);
     });
-    
-    dotsGroup.appendChild(circle);
-
-    if (i === 1 || pts.length < 5 || i === pts.length-1) {
-        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        text.setAttribute('x', cx); text.setAttribute('y', cy - 8);
-        text.setAttribute('class', 'chart-label');
-        let txt = p.val === daily[p.date] ? p.label : fmt(p.val);
-        text.textContent = txt; 
-        dotsGroup.appendChild(text);
-    }
+    hitboxesGroup.appendChild(hit);
   });
 }
 
@@ -990,7 +1001,7 @@ function importData(e){
 
 function clearAll(){
   if(confirm('¿Borrar TODO? No se puede deshacer.') && confirm('¿Estás completamente seguro?')) {
-    DB = { accounts: [], ops: [], walletTx: [], ver: 4 };
+    DB = { accounts: [], ops: [], walletTx: [], ver: 5 };
     save(); render();
   }
 }
