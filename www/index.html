@@ -73,7 +73,6 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
 /* CHART (ESTILO BERKSHIRE) */
 .chart-wrap{height:240px;width:100%;position:relative;padding:10px 0}
 #equitySvg{width:100%;height:100%;display:block;overflow:visible}
-/* GROSOR DE LÍNEA AJUSTADO A 2PX */
 .chart-line{fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0px 2px 4px rgba(212,175,55,0.3))}
 .chart-area{fill:url(#goldGradient);opacity:0.15}
 .chart-dot{fill:var(--panel);stroke:var(--gold);stroke-width:2;}
@@ -581,15 +580,16 @@ function renderHeatmap() {
 
 function renderPerfHistory() {
   const monthly = {};
+  let totalDeposits = 0;
+  
   DB.accounts.forEach(acc => acc.txs?.forEach(t => {
-      const m = t.date.split('-')[0] + '-' + t.date.split('-')[1];
-      if(!monthly[m]) monthly[m] = { dep: 0, pnl: 0 };
-      monthly[m].dep += (t.type === 'deposit' ? t.amount : -t.amount);
+      if(t.type === 'deposit') totalDeposits += t.amount;
   }));
+  if(totalDeposits === 0) totalDeposits = 1;
 
   DB.ops.forEach(o => {
       const m = o.date.split('-')[0] + '-' + o.date.split('-')[1];
-      if(!monthly[m]) monthly[m] = { dep: 0, pnl: 0 };
+      if(!monthly[m]) monthly[m] = { pnl: 0 };
       monthly[m].pnl += o.pnlUsd;
   });
 
@@ -601,8 +601,9 @@ function renderPerfHistory() {
   months.forEach(m => {
       const [y, mo] = m.split('-');
       const data = monthly[m];
-      const base = data.dep > 0 ? data.dep : 1; 
-      const pct = (data.pnl / base) * 100;
+      
+      // Cálculo correcto basado en Depósitos Totales
+      const pct = (data.pnl / totalDeposits) * 100;
       
       const cls = pct >= 0 ? 'pos' : 'neg';
       const sign = pct > 0 ? '+' : '';
