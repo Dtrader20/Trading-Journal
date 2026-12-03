@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Trade Journal Pro 2.1</title>
+<title>Trade Journal Pro 3.0</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap');
 
@@ -93,15 +93,23 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
 .perf-row:last-child{border-bottom:none}
 .perf-val{font-size:14px;font-weight:800}
 
+/* GRÁFICO ANUAL */
+.year-chart{display:flex;align-items:flex-end;height:120px;gap:10px;margin-top:15px;padding-bottom:20px;border-bottom:1px solid var(--border);overflow-x:auto;}
+.year-bar-wrap{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;flex:1;min-width:40px;}
+.year-bar{width:100%;max-width:30px;border-radius:4px 4px 0 0;background:var(--green);transition:height 0.5s ease;position:relative;}
+.year-bar.neg{background:var(--red);border-radius:0 0 4px 4px;}
+.year-label{font-size:11px;font-weight:bold;margin-top:5px;color:var(--muted);}
+.year-val{font-size:10px;position:absolute;top:-18px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:bold;}
+
 /* HEATMAP CALENDAR */
 .hm-header-row{display:grid;grid-template-columns:repeat(7, 1fr);gap:4px;margin-bottom:5px;}
 .hm-header{font-size:9px;text-align:center;color:var(--muted);font-weight:bold;text-transform:uppercase;}
 .heatmap-grid{display:grid;grid-template-columns:repeat(7, 1fr);gap:4px;}
 .hm-day{aspect-ratio:1;border-radius:6px;background:var(--panel2);display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:11px;font-weight:bold;color:var(--muted);border:1px solid transparent;}
-.hm-day span{font-size:8px; font-weight:normal; opacity:0.7; margin-top:1px;}
 .hm-day.pos{background:rgba(0,214,143,0.2);color:var(--green);border-color:rgba(0,214,143,0.5)}
 .hm-day.neg{background:rgba(255,77,109,0.2);color:var(--red);border-color:rgba(255,77,109,0.5)}
 .hm-day.today{border:1px solid var(--gold);}
+.cal-nav-btn{background:transparent;border:1px solid var(--border);color:var(--text);border-radius:6px;padding:4px 8px;cursor:pointer;font-weight:bold;}
 
 /* MODAL COPIAR */
 .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:1000;padding:20px;align-items:center;justify-content:center}
@@ -115,7 +123,7 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
   <header class="topbar">
     <div class="brand">
       <h1>Trade Journal PRO</h1>
-      <p>Institutional Edition 2.1</p>
+      <p>Institutional Edition 3.0</p>
     </div>
     <button class="icon-btn" id="themeToggle" onclick="toggleTheme()">🌙</button>
   </header>
@@ -184,13 +192,19 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
         </div>
         
         <div id="wrapPnlLots" style="display:flex; flex-direction:column; gap:5px;">
-          <label id="lblPnlTxt">P&L (USD Real)</label>
+          <label id="lblPnlTxt">P&L Bruto (USD Real)</label>
           <input type="number" step="any" inputmode="decimal" id="opPnl" placeholder="Ej: 130.50" required>
         </div>
 
         <div id="wrapPct" style="display:none;grid-template-columns:1fr 1fr;gap:10px">
           <label>Capital (USD)<input type="number" step="any" inputmode="decimal" id="opCap" placeholder="100"></label>
-          <label>Retorno (%)<input type="number" step="any" inputmode="decimal" id="opPct" placeholder="35.7"></label>
+          <label>Retorno Bruto (%)<input type="number" step="any" inputmode="decimal" id="opPct" placeholder="35.7"></label>
+        </div>
+
+        <!-- NUEVOS CAMPOS SWAP Y COMISION -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <label>Swap ($)<input type="number" step="any" inputmode="decimal" id="opSwap" placeholder="Ej: -0.98"></label>
+          <label>Comisión ($)<input type="number" step="any" inputmode="decimal" id="opComm" placeholder="Ej: 0.00"></label>
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
@@ -236,16 +250,15 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
         <input type="text" id="filterAsset" placeholder="Filtrar por Activo (Ej: US30)" onkeyup="renderOpsTable()">
         <select id="filterMonth" onchange="renderOpsTable()">
           <option value="all">Todos los Meses</option>
-          <option value="08">Agosto</option>
-          <option value="09">Septiembre</option>
-          <option value="10">Octubre</option>
-          <option value="11">Noviembre</option>
-          <option value="12">Diciembre</option>
+          <option value="01">Enero</option><option value="02">Febrero</option><option value="03">Marzo</option>
+          <option value="04">Abril</option><option value="05">Mayo</option><option value="06">Junio</option>
+          <option value="07">Julio</option><option value="08">Agosto</option><option value="09">Septiembre</option>
+          <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
         </select>
       </div>
       <div class="tablewrap">
         <table>
-          <thead><tr><th style="width:15%">Fecha</th><th style="width:25%">Activo</th><th style="width:20%">P&L</th><th style="width:20%">R:R</th><th style="width:20%;text-align:right">Acc.</th></tr></thead>
+          <thead><tr><th style="width:15%">Fecha</th><th style="width:25%">Activo</th><th style="width:20%">P&L Neto</th><th style="width:20%">R:R</th><th style="width:20%;text-align:right">Acc.</th></tr></thead>
           <tbody id="opsBody"></tbody>
         </table>
       </div>
@@ -305,8 +318,21 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
       </div>
     </div>
 
+    <!-- GRÁFICO ANUAL -->
     <div class="card">
-      <h2>Calendario <span id="calMonthName" style="color:var(--gold); font-weight:bold; font-size:10px;"></span></h2>
+      <h2>Rendimiento Anual ($)</h2>
+      <div class="year-chart" id="yearlyChart"></div>
+    </div>
+
+    <div class="card">
+      <h2>
+        Calendario 
+        <div style="display:flex;align-items:center;gap:10px;">
+            <button class="cal-nav-btn" onclick="changeHeatmapMonth(-1)">&lt;</button>
+            <span id="calMonthName" style="color:var(--gold); font-weight:bold; font-size:11px; min-width:80px; text-align:center;"></span>
+            <button class="cal-nav-btn" onclick="changeHeatmapMonth(1)">&gt;</button>
+        </div>
+      </h2>
       <div class="hm-header-row">
         <div class="hm-header">Lun</div><div class="hm-header">Mar</div><div class="hm-header">Mié</div><div class="hm-header">Jue</div><div class="hm-header">Vie</div><div class="hm-header">Sáb</div><div class="hm-header">Dom</div>
       </div>
@@ -367,8 +393,9 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
 </nav>
 
 <script>
-let DB = { accounts: [], ops: [], walletTx: [], ver: 5 };
+let DB = { accounts: [], ops: [], walletTx: [], ver: 6 };
 let currentTheme = localStorage.getItem('tj_theme') || 'dark';
+let heatmapDate = new Date(); // Para navegar en el calendario
 
 const el = id => document.getElementById(id);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
@@ -481,6 +508,7 @@ function render(){
 
   calcStats();
   renderPerfHistory();
+  renderYearlyChart();
   renderAssetBars();
   renderHeatmap();
 
@@ -545,10 +573,15 @@ function calcStats() {
   el('statDD').className = maxDD > 0 ? 'mono neg' : 'mono';
 }
 
+// NAVEGACIÓN DEL CALENDARIO
+function changeHeatmapMonth(delta) {
+    heatmapDate.setMonth(heatmapDate.getMonth() + delta);
+    renderHeatmap();
+}
+
 function renderHeatmap() {
-  const now = new Date(new Date().toLocaleString("en-US", {timeZone: "America/New_York"}));
-  const year = now.getFullYear();
-  const month = now.getMonth();
+  const year = heatmapDate.getFullYear();
+  const month = heatmapDate.getMonth();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   
   const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
@@ -578,6 +611,40 @@ function renderHeatmap() {
   el('heatmapGrid').innerHTML = html;
 }
 
+// GRÁFICO ANUAL DE BARRAS
+function renderYearlyChart() {
+    const yearly = {};
+    DB.ops.forEach(o => {
+        const y = o.date.split('-')[0];
+        if(!yearly[y]) yearly[y] = 0;
+        yearly[y] += o.pnlUsd;
+    });
+    
+    const years = Object.keys(yearly).sort();
+    if(years.length === 0) {
+        el('yearlyChart').innerHTML = '<div class="empty" style="width:100%">Sin datos</div>';
+        return;
+    }
+
+    const maxVal = Math.max(...Object.values(yearly).map(Math.abs), 1);
+    let html = '';
+
+    years.forEach(y => {
+        const val = yearly[y];
+        const heightPct = (Math.abs(val) / maxVal) * 80; // 80% max height
+        const isPos = val >= 0;
+        
+        html += `
+        <div class="year-bar-wrap">
+            <div class="year-bar ${isPos ? '' : 'neg'}" style="height:${heightPct}%; background:${isPos ? 'var(--green)' : 'var(--red)'}">
+                <span class="year-val mono ${isPos ? 'pos' : 'neg'}">${fmt(val)}</span>
+            </div>
+            <span class="year-label">${y}</span>
+        </div>`;
+    });
+    el('yearlyChart').innerHTML = html;
+}
+
 function renderPerfHistory() {
   const monthly = {};
   let totalDeposits = 0;
@@ -602,7 +669,6 @@ function renderPerfHistory() {
       const [y, mo] = m.split('-');
       const data = monthly[m];
       
-      // Cálculo correcto basado en Depósitos Totales
       const pct = (data.pnl / totalDeposits) * 100;
       
       const cls = pct >= 0 ? 'pos' : 'neg';
@@ -656,9 +722,9 @@ function updateOpForm() {
     el('wrapPct').style.display = 'none';
     
     if(acc.type === 'cent') {
-        el('lblPnlTxt').innerHTML = 'P&L Raw (Lo que dice MT5) <small style="color:var(--gold)">(/100 auto)</small>';
+        el('lblPnlTxt').innerHTML = 'P&L Bruto (Centavos MT5) <small style="color:var(--gold)">(/100 auto)</small>';
     } else {
-        el('lblPnlTxt').textContent = 'P&L (USD Real)';
+        el('lblPnlTxt').textContent = 'P&L Bruto (USD Real)';
     }
   }
 }
@@ -685,27 +751,36 @@ el('opForm').addEventListener('submit', e => {
     risk: parseFloat(el('opRisk').value) || 0,
     reward: parseFloat(el('opReward').value) || 0,
     rr: el('opRR').value,
+    swap: parseFloat(el('opSwap').value) || 0,
+    comm: parseFloat(el('opComm').value) || 0,
     tag: el('opTag').value,
     note: el('opNote').value,
   };
+
+  let grossPnL = 0;
 
   if(acc.type === 'exchange'){
     const cap = parseFloat(el('opCap').value);
     const pct = parseFloat(el('opPct').value);
     if(isNaN(cap) || isNaN(pct)) return alert('Completa capital y %');
-    pnlUsd = cap * (pct / 100);
+    grossPnL = cap * (pct / 100);
     opData.cap = cap; opData.pct = pct;
   } else {
     let raw = parseFloat(el('opPnl').value);
-    if(isNaN(raw)) return alert('Completa el P&L');
+    if(isNaN(raw)) return alert('Completa el P&L Bruto');
     opData.rawPnl = raw;
-    
-    if(acc.type === 'cent') {
-      pnlUsd = raw / 100; 
-    } else {
-      pnlUsd = raw;
-    }
+    grossPnL = raw;
   }
+
+  // CÁLCULO NETO (Swap y Comisiones)
+  let netPnL = grossPnL + opData.swap - opData.comm;
+  
+  if(acc.type === 'cent') {
+    pnlUsd = netPnL / 100; 
+  } else {
+    pnlUsd = netPnL;
+  }
+  
   opData.pnlUsd = pnlUsd; 
 
   if(id) {
@@ -743,6 +818,8 @@ function editOp(id) {
   el('opRisk').value = o.risk || '';
   el('opReward').value = o.reward || '';
   el('opRR').value = o.rr || '';
+  el('opSwap').value = o.swap || '';
+  el('opComm').value = o.comm || '';
   el('opTag').value = o.tag || '';
   el('opNote').value = o.note || '';
   
@@ -970,17 +1047,17 @@ function exportData(format){
       el('backupModal').classList.add('active');
   }
   else if(format === 'csv'){
-    let csv = "Fecha,Cuenta,Activo,Dir,PnL_USD,Emocion,Reglas,Riesgo,Recompensa,RR,Notas\n";
+    let csv = "Fecha,Cuenta,Activo,Dir,PnL_Neto_USD,Swap,Comision,Emocion,Reglas,Riesgo,Recompensa,RR,Notas\n";
     DB.ops.forEach(o => {
       const accName = DB.accounts.find(a => a.id === o.accId)?.name || '';
-      csv += `${o.date},"${accName}","${o.asset}","${o.direction||''}",${o.pnlUsd},"${o.emotion||''}","${o.rules||''}",${o.risk||0},${o.reward||0},"${o.rr||''}","${o.note||''}"\n`;
+      csv += `${o.date},"${accName}","${o.asset}","${o.direction||''}",${o.pnlUsd},${o.swap||0},${o.comm||0},"${o.emotion||''}","${o.rules||''}",${o.risk||0},${o.reward||0},"${o.rr||''}","${o.note||''}"\n`;
     });
     download(`TradeJournal_Ops_${today()}.csv`, csv, 'text/csv');
   }
   else if(format === 'html'){
     let rows = DB.ops.map(o => `<tr><td>${o.date}</td><td>${o.asset}</td><td>${o.pnlUsd}</td></tr>`).join('');
     let html = `<html><head><style>body{font-family:sans-serif;padding:20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:8px;text-align:left}</style></head><body>
-    <h2>Reporte Trade Journal</h2><table><tr><th>Fecha</th><th>Activo</th><th>P&L (USD)</th></tr>${rows}</table></body></html>`;
+    <h2>Reporte Trade Journal</h2><table><tr><th>Fecha</th><th>Activo</th><th>P&L Neto (USD)</th></tr>${rows}</table></body></html>`;
     download(`TradeJournal_Report_${today()}.html`, html, 'text/html');
   }
 }
@@ -1002,7 +1079,7 @@ function importData(e){
 
 function clearAll(){
   if(confirm('¿Borrar TODO? No se puede deshacer.') && confirm('¿Estás completamente seguro?')) {
-    DB = { accounts: [], ops: [], walletTx: [], ver: 5 };
+    DB = { accounts: [], ops: [], walletTx: [], ver: 6 };
     save(); render();
   }
 }
