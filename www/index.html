@@ -3,9 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Trade Journal Pro 3.0</title>
+<title>Trade Journal Pro 3.1</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap');
+
+/* ESTILOS DEL SPLASH SCREEN (PANTALLA DE CARGA) */
+#splash-screen {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background-color: #04120e; /* Mismo verde oscuro de tu app */
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  z-index: 99999; transition: opacity 0.5s ease-out;
+}
+#splash-screen img {
+  width: 120px; height: 120px; border-radius: 24px;
+  box-shadow: 0 0 30px rgba(212, 175, 55, 0.4);
+  margin-bottom: 20px;
+}
+#splash-screen h2 {
+  color: #d4af37; font-family: sans-serif; font-size: 18px; letter-spacing: 2px; font-weight: bold;
+}
 
 :root[data-theme="dark"] {
   --bg: #04120e; --panel: #081c15; --panel2: #0d291f; --border: #1b4a39;
@@ -94,12 +110,13 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
 .perf-val{font-size:14px;font-weight:800}
 
 /* GRÁFICO ANUAL */
-.year-chart{display:flex;align-items:flex-end;height:120px;gap:10px;margin-top:15px;padding-bottom:20px;border-bottom:1px solid var(--border);overflow-x:auto;}
-.year-bar-wrap{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;flex:1;min-width:40px;}
-.year-bar{width:100%;max-width:30px;border-radius:4px 4px 0 0;background:var(--green);transition:height 0.5s ease;position:relative;}
+.year-chart{display:flex;align-items:flex-end;height:140px;gap:15px;margin-top:25px;padding-bottom:20px;border-bottom:1px solid var(--border);overflow-x:auto;}
+.year-bar-wrap{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;flex:1;min-width:50px;position:relative;}
+.year-bar{width:100%;max-width:40px;border-radius:4px 4px 0 0;background:var(--green);transition:height 0.5s ease;position:relative;display:flex;justify-content:center;}
 .year-bar.neg{background:var(--red);border-radius:0 0 4px 4px;}
-.year-label{font-size:11px;font-weight:bold;margin-top:5px;color:var(--muted);}
-.year-val{font-size:10px;position:absolute;top:-18px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:bold;}
+.year-label{font-size:12px;font-weight:bold;margin-top:5px;color:var(--text);}
+.year-val-pct{font-size:11px;font-weight:bold;position:absolute;top:-20px;white-space:nowrap;}
+.year-val-usd{font-size:10px;color:var(--muted);position:absolute;top:-36px;white-space:nowrap;}
 
 /* HEATMAP CALENDAR */
 .hm-header-row{display:grid;grid-template-columns:repeat(7, 1fr);gap:4px;margin-bottom:5px;}
@@ -119,11 +136,18 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
 </style>
 </head>
 <body>
+
+<!-- PANTALLA DE CARGA -->
+<div id="splash-screen">
+  <img src="icon.png" alt="Logo">
+  <h2>TRADE JOURNAL PRO</h2>
+</div>
+
 <div class="app">
   <header class="topbar">
     <div class="brand">
       <h1>Trade Journal PRO</h1>
-      <p>Institutional Edition 3.0</p>
+      <p>Institutional Edition 3.1</p>
     </div>
     <button class="icon-btn" id="themeToggle" onclick="toggleTheme()">🌙</button>
   </header>
@@ -201,7 +225,6 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
           <label>Retorno Bruto (%)<input type="number" step="any" inputmode="decimal" id="opPct" placeholder="35.7"></label>
         </div>
 
-        <!-- NUEVOS CAMPOS SWAP Y COMISION -->
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
           <label>Swap ($)<input type="number" step="any" inputmode="decimal" id="opSwap" placeholder="Ej: -0.98"></label>
           <label>Comisión ($)<input type="number" step="any" inputmode="decimal" id="opComm" placeholder="Ej: 0.00"></label>
@@ -318,9 +341,8 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
       </div>
     </div>
 
-    <!-- GRÁFICO ANUAL -->
     <div class="card">
-      <h2>Rendimiento Anual ($)</h2>
+      <h2>Rendimiento Anual</h2>
       <div class="year-chart" id="yearlyChart"></div>
     </div>
 
@@ -393,9 +415,9 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
 </nav>
 
 <script>
-let DB = { accounts: [], ops: [], walletTx: [], ver: 6 };
+let DB = { accounts: [], ops: [], walletTx: [], ver: 7 };
 let currentTheme = localStorage.getItem('tj_theme') || 'dark';
-let heatmapDate = new Date(); // Para navegar en el calendario
+let heatmapDate = new Date(); 
 
 const el = id => document.getElementById(id);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
@@ -573,7 +595,6 @@ function calcStats() {
   el('statDD').className = maxDD > 0 ? 'mono neg' : 'mono';
 }
 
-// NAVEGACIÓN DEL CALENDARIO
 function changeHeatmapMonth(delta) {
     heatmapDate.setMonth(heatmapDate.getMonth() + delta);
     renderHeatmap();
@@ -611,8 +632,14 @@ function renderHeatmap() {
   el('heatmapGrid').innerHTML = html;
 }
 
-// GRÁFICO ANUAL DE BARRAS
+// GRÁFICO ANUAL CON PORCENTAJE TOTAL
 function renderYearlyChart() {
+    let totalDeposits = 0;
+    DB.accounts.forEach(acc => acc.txs?.forEach(t => {
+        if(t.type === 'deposit') totalDeposits += t.amount;
+    }));
+    if(totalDeposits === 0) totalDeposits = 1;
+
     const yearly = {};
     DB.ops.forEach(o => {
         const y = o.date.split('-')[0];
@@ -631,14 +658,17 @@ function renderYearlyChart() {
 
     years.forEach(y => {
         const val = yearly[y];
-        const heightPct = (Math.abs(val) / maxVal) * 80; // 80% max height
+        const pct = (val / totalDeposits) * 100;
+        
+        const heightPct = (Math.abs(val) / maxVal) * 70; // 70% max height
         const isPos = val >= 0;
+        const color = isPos ? 'var(--green)' : 'var(--red)';
         
         html += `
         <div class="year-bar-wrap">
-            <div class="year-bar ${isPos ? '' : 'neg'}" style="height:${heightPct}%; background:${isPos ? 'var(--green)' : 'var(--red)'}">
-                <span class="year-val mono ${isPos ? 'pos' : 'neg'}">${fmt(val)}</span>
-            </div>
+            <span class="year-val-pct mono ${isPos ? 'pos' : 'neg'}">${isPos ? '+' : ''}${pct.toFixed(1)}%</span>
+            <span class="year-val-usd mono">${fmt(val)}</span>
+            <div class="year-bar ${isPos ? '' : 'neg'}" style="height:${heightPct}%; background:${color}"></div>
             <span class="year-label">${y}</span>
         </div>`;
     });
@@ -772,7 +802,6 @@ el('opForm').addEventListener('submit', e => {
     grossPnL = raw;
   }
 
-  // CÁLCULO NETO (Swap y Comisiones)
   let netPnL = grossPnL + opData.swap - opData.comm;
   
   if(acc.type === 'cent') {
@@ -1079,7 +1108,7 @@ function importData(e){
 
 function clearAll(){
   if(confirm('¿Borrar TODO? No se puede deshacer.') && confirm('¿Estás completamente seguro?')) {
-    DB = { accounts: [], ops: [], walletTx: [], ver: 6 };
+    DB = { accounts: [], ops: [], walletTx: [], ver: 7 };
     save(); render();
   }
 }
@@ -1094,6 +1123,15 @@ function init(){
   el('txDate').value = today();
   render();
   setTimeout(updateOpForm, 100);
+
+  // Ocultar Splash Screen suavemente después de 1.5 segundos
+  setTimeout(() => {
+    const splash = document.getElementById('splash-screen');
+    if(splash) {
+        splash.style.opacity = '0';
+        setTimeout(() => splash.style.display = 'none', 500);
+    }
+  }, 1500);
 }
 init();
 </script>
