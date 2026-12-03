@@ -10,17 +10,17 @@
 /* ESTILOS DEL SPLASH SCREEN (PANTALLA DE CARGA) */
 #splash-screen {
   position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-  background-color: #04120e; /* Mismo verde oscuro de tu app */
+  background-color: #04120e;
   display: flex; flex-direction: column; justify-content: center; align-items: center;
   z-index: 99999; transition: opacity 0.5s ease-out;
 }
 #splash-screen img {
-  width: 120px; height: 120px; border-radius: 24px;
-  box-shadow: 0 0 30px rgba(212, 175, 55, 0.4);
-  margin-bottom: 20px;
+  width: 160px; height: 160px; border-radius: 30px;
+  box-shadow: 0 0 40px rgba(212, 175, 55, 0.5);
+  margin-bottom: 20px; object-fit: cover;
 }
 #splash-screen h2 {
-  color: #d4af37; font-family: sans-serif; font-size: 18px; letter-spacing: 2px; font-weight: bold;
+  color: #d4af37; font-family: sans-serif; font-size: 20px; letter-spacing: 3px; font-weight: bold;
 }
 
 :root[data-theme="dark"] {
@@ -110,13 +110,12 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
 .perf-val{font-size:14px;font-weight:800}
 
 /* GRÁFICO ANUAL */
-.year-chart{display:flex;align-items:flex-end;height:140px;gap:15px;margin-top:25px;padding-bottom:20px;border-bottom:1px solid var(--border);overflow-x:auto;}
-.year-bar-wrap{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;flex:1;min-width:50px;position:relative;}
-.year-bar{width:100%;max-width:40px;border-radius:4px 4px 0 0;background:var(--green);transition:height 0.5s ease;position:relative;display:flex;justify-content:center;}
-.year-bar.neg{background:var(--red);border-radius:0 0 4px 4px;}
+.year-chart{display:flex;align-items:flex-end;height:160px;gap:15px;margin-top:25px;padding-bottom:20px;border-bottom:1px solid var(--border);overflow-x:auto;}
+.year-bar-wrap{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;flex:1;min-width:60px;}
+.year-bar{width:100%;max-width:40px;border-radius:4px 4px 0 0;background:var(--green);transition:height 0.5s ease;}
 .year-label{font-size:12px;font-weight:bold;margin-top:5px;color:var(--text);}
-.year-val-pct{font-size:11px;font-weight:bold;position:absolute;top:-20px;white-space:nowrap;}
-.year-val-usd{font-size:10px;color:var(--muted);position:absolute;top:-36px;white-space:nowrap;}
+.year-val-pct{font-size:11px;font-weight:bold;margin-bottom:2px;}
+.year-val-usd{font-size:10px;color:var(--muted);margin-bottom:4px;}
 
 /* HEATMAP CALENDAR */
 .hm-header-row{display:grid;grid-template-columns:repeat(7, 1fr);gap:4px;margin-bottom:5px;}
@@ -415,7 +414,7 @@ td{padding:10px 6px;border-bottom:1px solid var(--border);word-wrap:break-word}
 </nav>
 
 <script>
-let DB = { accounts: [], ops: [], walletTx: [], ver: 7 };
+let DB = { accounts: [], ops: [], walletTx: [], ver: 8 };
 let currentTheme = localStorage.getItem('tj_theme') || 'dark';
 let heatmapDate = new Date(); 
 
@@ -660,7 +659,7 @@ function renderYearlyChart() {
         const val = yearly[y];
         const pct = (val / totalDeposits) * 100;
         
-        const heightPct = (Math.abs(val) / maxVal) * 70; // 70% max height
+        const heightPct = (Math.abs(val) / maxVal) * 60; 
         const isPos = val >= 0;
         const color = isPos ? 'var(--green)' : 'var(--red)';
         
@@ -1108,7 +1107,7 @@ function importData(e){
 
 function clearAll(){
   if(confirm('¿Borrar TODO? No se puede deshacer.') && confirm('¿Estás completamente seguro?')) {
-    DB = { accounts: [], ops: [], walletTx: [], ver: 7 };
+    DB = { accounts: [], ops: [], walletTx: [], ver: 8 };
     save(); render();
   }
 }
@@ -1124,14 +1123,14 @@ function init(){
   render();
   setTimeout(updateOpForm, 100);
 
-  // Ocultar Splash Screen suavemente después de 1.5 segundos
+  // Ocultar Splash Screen
   setTimeout(() => {
     const splash = document.getElementById('splash-screen');
     if(splash) {
         splash.style.opacity = '0';
         setTimeout(() => splash.style.display = 'none', 500);
     }
-  }, 1500);
+  }, 2000); // 2 segundos de duración para que se vea bien
 }
 init();
 </script>
